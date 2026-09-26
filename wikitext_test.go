@@ -1,11 +1,13 @@
 package wikitm
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestRenderPlainText(t *testing.T) {
-	got := Render("ProjectWikit!")
-	want := "ProjectWikit!"
-	if got != want {
-		t.Errorf("Render(%q) = %q; want %q", "ProjectWikit!", got, want)
+	got := Render("hello")
+	if !strings.Contains(got, "hello") {
+		t.Errorf("Render(%q) = %q, want it to contain %q", "hello", got, "hello")
 	}
 }

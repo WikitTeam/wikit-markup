@@ -1,0 +1,145 @@
+// Package normalize canonicalizes HTML for diffing, so two renderings
+// compare equal when a browser would show the same thing.
+//
+// Run both sides through it, Wikidot's HTML and ours.
+package normalize
+
+import (
+	"regexp"
+	"slices"
+	"strings"
+
+	"golang.org/x/net/html"
+)
+
+// Whitespace around these doesn't render, drop it. Each one also starts a
+// new line in the output, makes diffs much easier to read.
+var blockTags = map[string]bool{
+	"address": true, "blockquote": true, "body": true, "dd": true, "div": true,
+	"dl": true, "dt": true, "h1": true, "h2": true, "h3": true, "h4": true,
+	"h5": true, "h6": true, "hr": true, "li": true, "ol": true, "p": true,
+	"pre": true, "table": true, "tbody": true, "td": true, "tfoot": true,
+	"th": true, "thead": true, "tr": true, "ul": true, "caption": true,
+	"colgroup": true, "col": true,
+}
+
+// "<br />" and "<br>" both come out as "<br>"
+var voidTags = map[string]bool{
+	"area": true, "base": true, "br": true, "col": true, "embed": true,
+	"hr": true, "img": true, "input": true, "link": true, "meta": true,
+	"source": true, "track": true, "wbr": true,
+}
+
+var spaces = regexp.MustCompile(`[ \t\r\n\f]+`)
+
+// HTML rewrites HTML into a canonical form.
+// This is a tokenizer.
+func HTML(s string) string {
+	var toks []html.Token
+	z := html.NewTokenizer(strings.NewReader(s))
+	for {
+		tt := z.Next()
+		if tt == html.ErrorToken {
+			break
+		}
+		if tt == html.CommentToken || tt == html.DoctypeToken {
+			continue
+		}
+		toks = append(toks, z.Token())
+	}
+
+	var b strings.Builder
+	pre := 0 // depth of open <pre> elements
+	for i, t := range toks {
+		switch t.Type {
+		case html.TextToken:
+			if pre > 0 {
+				b.WriteString(escapeText(t.Data))
+				continue
+			}
+			text := spaces.ReplaceAllString(t.Data, " ")
+			if inRawText(toks, i) {
+				// not HTML, escaping would just make it unreadable
+				b.WriteString(strings.TrimSpace(text))
+				continue
+			}
+			if breaksLine(toks, i-1) {
+				text = strings.TrimLeft(text, " ")
+			}
+			if breaksLine(toks, i+1) {
+				text = strings.TrimRight(text, " ")
+			}
+			b.WriteString(escapeText(text))
+		case html.StartTagToken, html.SelfClosingTagToken:
+			if blockTags[t.Data] {
+				newline(&b)
+			}
+			writeTag(&b, t)
+			if t.Data == "pre" && t.Type == html.StartTagToken {
+				pre++
+			}
+		case html.EndTagToken:
+			if voidTags[t.Data] {
+				continue
+			}
+			if t.Data == "pre" && pre > 0 {
+				pre--
+			}
+			b.WriteString("</" + t.Data + ">")
+			if blockTags[t.Data] {
+				newline(&b)
+			}
+		}
+	}
+	return strings.TrimSpace(b.String())
+}
+
+// &nbsp; stays visible in a diff
+func escapeText(s string) string {
+	return strings.ReplaceAll(html.EscapeString(s), "\u00a0", "&nbsp;")
+}
+
+// block element or <br> at toks[i]? Whitespace next to those doesn't show.
+func breaksLine(toks []html.Token, i int) bool {
+	if i < 0 || i >= len(toks) {
+		return false
+	}
+	t := toks[i]
+	return t.Type != html.TextToken && (blockTags[t.Data] || t.Data == "br")
+}
+
+// <script>/<style> content always comes as one text token right after
+// the start tag
+func inRawText(toks []html.Token, i int) bool {
+	if i == 0 {
+		return false
+	}
+	prev := toks[i-1]
+	return prev.Type == html.StartTagToken && (prev.Data == "script" || prev.Data == "style")
+}
+
+func newline(b *strings.Builder) {
+	if b.Len() > 0 && !strings.HasSuffix(b.String(), "\n") {
+		b.WriteByte('\n')
+	}
+}
+
+func writeTag(b *strings.Builder, t html.Token) {
+	attrs := t.Attr
+	slices.SortStableFunc(attrs, func(x, y html.Attribute) int {
+		return strings.Compare(x.Key, y.Key)
+	})
+	b.WriteString("<" + t.Data)
+	for _, a := range attrs {
+		val := strings.TrimSpace(spaces.ReplaceAllString(a.Val, " "))
+		b.WriteString(" " + a.Key + `="` + html.EscapeString(val) + `"`)
+	}
+	b.WriteString(">")
+	if voidTags[t.Data] {
+		return
+	}
+	if t.Type == html.SelfClosingTagToken {
+		// <div /> isn't valid HTML but it shouldn't look like <div> either
+		b.WriteString("</" + t.Data + ">")
+	}
+}

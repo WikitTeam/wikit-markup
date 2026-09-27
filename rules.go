@@ -6,6 +6,7 @@ type rule func(p *parser)
 
 // The order IS the grammar. Each rule only sees what the earlier ones left.
 var rules = []rule{
+	cleanSourceRule,
 	escapeMarkersRule,
 }
 

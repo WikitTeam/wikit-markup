@@ -8,7 +8,7 @@ func (o Options) Render(source string) string {
 	for _, r := range rules {
 		r(p)
 	}
-	return p.render()
+	return fillSpaces(p.render())
 }
 
 // Render is Options{}.Render, for text with no site around it (no modules,

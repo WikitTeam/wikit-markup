@@ -8,6 +8,10 @@ type rule func(p *parser)
 var rules = []rule{
 	cleanSourceRule,
 	escapeMarkersRule,
+	rawEntitiesRule,
+	rawRule,
+	commentRule,
+	joinLinesRule,
 	brRule,
 	paragraphRule,
 	colorRule,
@@ -21,9 +25,10 @@ var rules = []rule{
 	dropNewlinesRule,
 }
 
-// Source text that already contains our marker char, escape it
+// Source text that already contains our marker chars. tokenMark gets escaped,
+// spaceMark just becomes U+FFFD.
 func escapeMarkersRule(p *parser) {
-	if !strings.ContainsRune(p.src, tokenMark) {
+	if !strings.ContainsRune(p.src, tokenMark) && !strings.ContainsRune(p.src, spaceMark) {
 		return
 	}
 	var b strings.Builder
@@ -31,6 +36,8 @@ func escapeMarkersRule(p *parser) {
 		switch r {
 		case tokenMark:
 			b.WriteString(p.addToken(literal(string(tokenMark))))
+		case spaceMark:
+			b.WriteRune('�')
 		default:
 			b.WriteRune(r)
 		}

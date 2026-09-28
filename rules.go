@@ -10,6 +10,13 @@ var rules = []rule{
 	escapeMarkersRule,
 	brRule,
 	paragraphRule,
+	strongRule,
+	emphasisRule,
+	underlineRule,
+	strikethroughRule,
+	monoRule,
+	superscriptRule,
+	subscriptRule,
 	dropNewlinesRule,
 }
 

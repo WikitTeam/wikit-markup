@@ -10,6 +10,7 @@ var rules = []rule{
 	escapeMarkersRule,
 	brRule,
 	paragraphRule,
+	colorRule,
 	strongRule,
 	emphasisRule,
 	underlineRule,

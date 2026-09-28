@@ -36,6 +36,21 @@ var (
 	monoRule        = wrapRule(regexp.MustCompile(`\{\{(.*?)\}\}`), "<tt>", "</tt>")
 )
 
+var (
+	// "rgba(0, 0, 0, 0.5)" doesn't work, the dot isn't allowed
+	colorPattern = regexp.MustCompile(`##([-a-zA-Z0-9#(), ]+)\|(.+?)##`)
+	hexColor     = regexp.MustCompile(`^[0-9a-f]+$`)
+)
+
+// ##color|text##
+func colorRule(p *parser) {
+	p.replace(colorPattern, func(m []string) string {
+		color := strings.ToLower(strings.Trim(m[1], " "))
+		open := p.addToken(literal(`<span style="color: ` + color + `">`))
+		return open + m[2] + p.addToken(literal("</span>"))
+	})
+}
+
 func (p *parser) replace(re *regexp.Regexp, fn func(m []string) string) {
 	var b strings.Builder
 	last := 0

@@ -8,6 +8,9 @@ type rule func(p *parser)
 var rules = []rule{
 	cleanSourceRule,
 	escapeMarkersRule,
+	brRule,
+	paragraphRule,
+	dropNewlinesRule,
 }
 
 // Source text that already contains our marker char, escape it

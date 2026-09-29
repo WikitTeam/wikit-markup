@@ -22,6 +22,7 @@ var rules = []rule{
 	monoRule,
 	superscriptRule,
 	subscriptRule,
+	typographyRule,
 	dropNewlinesRule,
 }
 

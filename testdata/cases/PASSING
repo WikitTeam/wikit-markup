@@ -14,9 +14,8 @@ format/color-empty-text
 format/color-empty
 format/color-hash-name
 format/color-hash
-format/color-hex-2
-format/color-hex-4
-format/color-hex-7
+format/color-hex-upper
+format/color-hex
 format/color-hyphen
 format/color-inner-space
 format/color-invalid
@@ -27,6 +26,7 @@ format/color-percent
 format/color-pipe-in-text
 format/color-rgb-nospace
 format/color-rgba
+format/color-short-hex
 format/color-space-only
 format/color-space
 format/color-underscore

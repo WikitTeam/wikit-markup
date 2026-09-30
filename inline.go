@@ -42,10 +42,13 @@ var (
 	hexColor     = regexp.MustCompile(`^[0-9a-f]+$`)
 )
 
-// ##color|text##
+// ##color|text##. 3 or 6 hex digits get a "#" in front.
 func colorRule(p *parser) {
 	p.replace(colorPattern, func(m []string) string {
 		color := strings.ToLower(strings.Trim(m[1], " "))
+		if hexColor.MatchString(color) {
+			color = "#" + color
+		}
 		open := p.addToken(literal(`<span style="color: ` + color + `">`))
 		return open + m[2] + p.addToken(literal("</span>"))
 	})

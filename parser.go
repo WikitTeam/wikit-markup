@@ -5,9 +5,10 @@ import (
 	"strings"
 )
 
-// Placeholders are tokenMark + token number + tokenMark.
+// Placeholders are tokenMark + token number + tokenMark. Can't be a raw byte like
+// 0xFF, Go's regexp reads a lone 0xFF as U+FFFD. So a private use char.
 // escapeMarkersRule escapes any that are already in the source.
-const tokenMark = 'ÿ'
+const tokenMark = ''
 
 // A token is something a rule took out of the source. A placeholder sits
 // where it was until render puts the HTML back.

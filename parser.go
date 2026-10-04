@@ -20,6 +20,8 @@ type parser struct {
 	src    string
 	tokens []token
 	opts   Options
+
+	headings int // headings numbered so far, for their ids
 }
 
 func (p *parser) addToken(t token) string {

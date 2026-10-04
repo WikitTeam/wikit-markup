@@ -10,6 +10,7 @@ var rules = []rule{
 	escapeMarkersRule,
 	rawEntitiesRule,
 	rawRule,
+	backquoteRawRule,
 	commentRule,
 	joinLinesRule,
 	brRule,

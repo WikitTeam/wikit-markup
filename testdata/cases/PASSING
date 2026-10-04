@@ -82,6 +82,7 @@ raw/at-two
 raw/at-unclosed
 raw/at
 raw/backquote-apostrophe
+raw/backquote
 raw/blank-line
 raw/char
 raw/comment-in-raw

@@ -51,6 +51,13 @@ func rawRule(p *parser) {
 	})
 }
 
+// no apostrophe allowed inside
+func backquoteRawRule(p *parser) {
+	p.replaceNotAfter(backquoteRaw, '`', func(m []string) string {
+		return p.addToken(textOnly(m[1]))
+	})
+}
+
 // Poor man's (?<!c) lookbehind, Go's regexp doesn't have it.
 func (p *parser) replaceNotAfter(re *regexp.Regexp, c byte, fn func(m []string) string) {
 	s := p.src

@@ -67,10 +67,15 @@ lines/break-end
 lines/break-no-space
 lines/break-trailing-space
 lines/break-two-spaces
+lines/clear-five
+lines/clear-four-left
+lines/clear-four-right
+lines/clear-four
 lines/hr-five
 lines/hr-indented
 lines/hr-touching
 lines/hr-with-text
+lines/separator
 paragraph/backslash-join
 paragraph/basic
 paragraph/blank-lines

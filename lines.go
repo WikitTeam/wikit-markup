@@ -63,6 +63,28 @@ func hrRule(p *parser) {
 	})
 }
 
+// ==== line. Hidden, in a _template page it splits off the notes.
+func splitLineRule(p *parser) {
+	p.replace(separator, func([]string) string {
+		return "\n" + p.addToken(blockLiteral(`<div class="content-separator" style="display: none:"></div>`+"\n")) + "\n\n"
+	})
+}
+
+// ~~~~, ~~~~< and ~~~~>
+func clearLineRule(p *parser) {
+	p.replace(clearLine, func(m []string) string {
+		side := "both"
+		switch m[1] {
+		case "<":
+			side = "left"
+		case ">":
+			side = "right"
+		}
+		div := `<div style="clear:` + side + `; height: 0px; font-size: 1px"></div>` + "\n"
+		return "\n\n" + p.addToken(blockLiteral(div)) + "\n\n"
+	})
+}
+
 // " _" at the end of a line. <br /> and joins the next line, that's how
 // list items and table cells go multi-line.
 func lineBreakRule(p *parser) {

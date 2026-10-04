@@ -15,6 +15,8 @@ var rules = []rule{
 	joinLinesRule,
 	headingRule,
 	hrRule,
+	splitLineRule,
+	clearLineRule,
 	lineBreakRule,
 	brRule,
 	paragraphRule,

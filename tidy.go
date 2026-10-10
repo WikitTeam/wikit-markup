@@ -52,7 +52,7 @@ func dumpTree(n *node, depth int) string {
 
 func tidy(s string) string {
 	root := buildTree(s)
-	flattenMarked(root)
+	fixLists(root)
 	var b strings.Builder
 	for _, c := range root.children {
 		writeNode(&b, c)
@@ -269,6 +269,63 @@ func (tb *treeBuilder) end(tag string) {
 	}
 	tb.open = tb.open[:i]
 	tb.pending = append(inner, tb.pending...)
+}
+
+// fixLists is Tidy's list repair. Everything directly in a ul/ol ends up in
+// an li, and an empty <tr> gets a <td>.
+//
+// A nested list right after an item moves into it. With no item before it,
+// it gets a new li styled "list-style: none; display: inline". Anything
+// else goes into the previous item, or a new "list-style: none" one.
+// Paragraphs inside an item get unwrapped too.
+func fixLists(n *node) {
+	for _, c := range n.children {
+		if c.tag != "" {
+			fixLists(c)
+		}
+	}
+	if n.tag == "tr" && !hasChild(n, "td", "th") {
+		n.children = append(n.children, &node{tag: "td", parent: n})
+		return
+	}
+	if n.tag == "li" {
+		unwrapParagraphs(n)
+		return
+	}
+	if n.tag != "ul" && n.tag != "ol" {
+		return
+	}
+	var kept []*node
+	var lastItem *node // where stray content goes
+	add := func(item, c *node) {
+		c.parent = item
+		item.children = append(item.children, c)
+	}
+	newItem := func(style string) *node {
+		item := &node{tag: "li", attrs: []html.Attribute{{Key: "style", Val: style}}, parent: n}
+		kept = append(kept, item)
+		return item
+	}
+	for _, c := range n.children {
+		switch {
+		case c.tag == "li":
+			kept = append(kept, c)
+			lastItem = c
+		case c.tag == "" && strings.TrimSpace(c.text) == "":
+			kept = append(kept, c)
+		case c.tag == "ul" || c.tag == "ol":
+			if lastItem == nil {
+				lastItem = newItem("list-style: none; display: inline")
+			}
+			add(lastItem, c)
+		default:
+			if lastItem == nil {
+				lastItem = newItem("list-style: none")
+			}
+			add(lastItem, c)
+		}
+	}
+	n.children = kept
 }
 
 // unwrapParagraphs strips the <p>s inside a list item along with the

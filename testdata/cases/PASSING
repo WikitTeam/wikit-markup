@@ -1,5 +1,11 @@
 format/across-blank
 format/bold-adjacent
+format/bold-empty-in-text
+format/bold-empty-then-text
+format/bold-five
+format/bold-four-inline
+format/bold-four-text
+format/bold-four
 format/bold-fullwidth-space
 format/bold-lazy
 format/bold-multiline
@@ -22,6 +28,7 @@ format/color-invalid
 format/color-leading-space
 format/color-multiline
 format/color-name
+format/color-nested
 format/color-percent
 format/color-pipe-in-text
 format/color-rgb-nospace
@@ -32,6 +39,8 @@ format/color-space
 format/color-underscore
 format/color-unknown-name
 format/color-upper
+format/crossed
+format/italic-empty
 format/italic-in-word
 format/italic
 format/mixed-all
@@ -46,13 +55,20 @@ format/strike-empty
 format/strike-in-word
 format/strike
 format/sub-chain
+format/sub-empty
 format/sub
+format/sup-empty
 format/sup-triple
 format/sup
+format/tt-empty
 format/tt-nested
+format/tt-only-space
+format/tt-space
 format/underline-chain
+format/underline-empty
 format/underline-triple
 format/underline
+heading/empty
 heading/levels
 heading/mid-paragraph
 heading/no-space
@@ -62,6 +78,7 @@ heading/seven
 heading/star-no-space
 heading/star-six
 heading/trailing-plus
+heading/two-spaces
 heading/with-break
 lines/break-end
 lines/break-no-space
@@ -82,6 +99,7 @@ paragraph/blank-lines
 paragraph/clear-left
 paragraph/clear-right
 paragraph/clear
+paragraph/empty-element-line
 paragraph/hr-4
 paragraph/lines
 paragraph/newlines
@@ -115,9 +133,11 @@ raw/comment-newline-before
 raw/comment-unclosed
 raw/comment-upper
 raw/comment
+raw/empty
 raw/entities
 raw/entity-text
 raw/html-escape
+raw/six
 source/crlf
 source/double-u-umlaut
 source/many-newlines
@@ -125,6 +145,7 @@ source/spaces-between
 source/tab
 source/whitespace-lines
 tidy/bold-open-end
+tidy/empty-heading-star
 tidy/pcut-note
 tidy/pcut-tabview
 tidy/space-in-bold-end

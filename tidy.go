@@ -35,6 +35,12 @@ var voidTags = map[string]bool{
 	"embed": true, "param": true, "source": true, "track": true,
 }
 
+// never pruned, even empty
+var keepEmpty = map[string]bool{
+	"td": true, "th": true, "tr": true, "dd": true, "iframe": true,
+	"textarea": true, "script": true, "style": true, "object": true,
+}
+
 // whitespace in here is content, don't touch it
 var rawContent = map[string]bool{
 	"pre": true, "textarea": true, "script": true, "style": true,
@@ -53,6 +59,7 @@ func dumpTree(n *node, depth int) string {
 func tidy(s string) string {
 	root := buildTree(s)
 	fixLists(root)
+	clean(root)
 	var b strings.Builder
 	for _, c := range root.children {
 		writeNode(&b, c)
@@ -420,6 +427,76 @@ func hasChild(n *node, tags ...string) bool {
 	return false
 }
 
+// clean is the whitespace / empty element pass, bottom up. Spaces at the
+// edge of an inline element move outside it. At the edge of a block they're
+// dropped. Empty elements go away.
+//
+// <pre> etc. are skipped, otherwise the indent on a code block's first line
+// would end up outside its <code>.
+func clean(n *node) {
+	if rawContent[n.tag] {
+		return
+	}
+	for _, c := range n.children {
+		if c.tag != "" {
+			clean(c)
+		}
+	}
+	var kept []*node
+	for _, c := range n.children {
+		if c.tag == "" || !inlineTags[c.tag] {
+			if c.tag == "" || !prunable(c) || len(c.children) > 0 {
+				kept = append(kept, c)
+			}
+			continue
+		}
+		lead, trail := hoistSpace(c)
+		if lead != "" {
+			kept = append(kept, &node{text: lead, parent: n})
+		}
+		if len(c.children) > 0 || !prunable(c) {
+			kept = append(kept, c)
+		}
+		if trail != "" {
+			kept = append(kept, &node{text: trail, parent: n})
+		}
+	}
+	n.children = kept
+	if n.tag != "" && !inlineTags[n.tag] && !rawContent[n.tag] {
+		trimEdges(n)
+	}
+}
+
+// hoistSpace cuts the leading/trailing whitespace off an inline element and
+// hands it back, the caller puts it outside.
+func hoistSpace(n *node) (lead, trail string) {
+	if len(n.children) == 0 {
+		return "", ""
+	}
+	if first := n.children[0]; first.tag == "" {
+		trimmed := strings.TrimLeft(first.text, spaceChars)
+		lead = first.text[:len(first.text)-len(trimmed)]
+		first.text = trimmed
+	}
+	if last := n.children[len(n.children)-1]; last.tag == "" {
+		trimmed := strings.TrimRight(last.text, spaceChars)
+		trail = last.text[len(trimmed):]
+		last.text = trimmed
+	}
+	n.children = dropEmptyText(n.children)
+	return lead, trail
+}
+
+func trimEdges(n *node) {
+	if len(n.children) > 0 && n.children[0].tag == "" {
+		n.children[0].text = strings.TrimLeft(n.children[0].text, spaceChars)
+	}
+	if k := len(n.children); k > 0 && n.children[k-1].tag == "" {
+		n.children[k-1].text = strings.TrimRight(n.children[k-1].text, spaceChars)
+	}
+	n.children = dropEmptyText(n.children)
+}
+
 const spaceChars = " \t\n\r\f"
 
 func dropEmptyText(nodes []*node) []*node {
@@ -431,6 +508,22 @@ func dropEmptyText(nodes []*node) []*node {
 		kept = append(kept, c)
 	}
 	return kept
+}
+
+// can Tidy drop n if it's empty?
+func prunable(n *node) bool {
+	if voidTags[n.tag] || keepEmpty[n.tag] {
+		return false
+	}
+	for _, a := range n.attrs {
+		if a.Key == "id" || a.Key == "name" {
+			return false
+		}
+	}
+	if len(n.attrs) > 0 && (n.tag == "a" || !inlineTags[n.tag]) {
+		return false
+	}
+	return true
 }
 
 // XHTML, same as Tidy's output

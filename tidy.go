@@ -1,0 +1,398 @@
+package wikitm
+
+import (
+	"regexp"
+	"strings"
+
+	"golang.org/x/net/html"
+)
+
+// tidy does what libtidy does to wikidot's output
+
+type node struct {
+	tag      string // "" for text
+	attrs    []html.Attribute
+	text     string // unescaped text, for text nodes
+	children []*node
+	parent   *node
+	// same-name element inside already ended, don't reopen this one anymore
+	noCarry bool
+}
+
+// Tidy closes and reopens these around a misplaced end tag.
+// Anything not in here counts as a block.
+var inlineTags = map[string]bool{
+	"a": true, "abbr": true, "b": true, "big": true, "cite": true, "code": true,
+	"del": true, "em": true, "font": true, "i": true, "ins": true, "kbd": true,
+	"mark": true, "q": true, "s": true, "samp": true, "small": true,
+	"span": true, "strike": true, "strong": true, "sub": true, "sup": true,
+	"tt": true, "u": true, "var": true,
+}
+
+var voidTags = map[string]bool{
+	"br": true, "hr": true, "img": true, "input": true, "col": true,
+	"area": true, "base": true, "link": true, "meta": true, "wbr": true,
+	"embed": true, "param": true, "source": true, "track": true,
+}
+
+// whitespace in here is content, don't touch it
+var rawContent = map[string]bool{
+	"pre": true, "textarea": true, "script": true, "style": true,
+}
+
+// dumpTree is for debugging
+func dumpTree(n *node, depth int) string {
+	var b strings.Builder
+	b.WriteString(strings.Repeat("  ", depth) + n.tag + " " + n.text + "\n")
+	for _, c := range n.children {
+		b.WriteString(dumpTree(c, depth+1))
+	}
+	return b.String()
+}
+
+func tidy(s string) string {
+	root := buildTree(s)
+	flattenMarked(root)
+	var b strings.Builder
+	for _, c := range root.children {
+		writeNode(&b, c)
+	}
+	return b.String()
+}
+
+type treeBuilder struct {
+	root *node
+	open []*node // open elements, root first
+	// Inline elements a misplaced end tag closed early. Tidy reopens them
+	// right before the next bit of content.
+	pending []*node
+	// Last <p> cut short by a block, and that block. If the p's own </p>
+	// shows up while the block is still open, the p gets unwrapped.
+	cutPara, cutBy *node
+}
+
+func buildTree(s string) *node {
+	tb := &treeBuilder{root: &node{}}
+	tb.open = []*node{tb.root}
+	z := html.NewTokenizer(strings.NewReader(s))
+	for {
+		tt := z.Next()
+		if tt == html.ErrorToken {
+			break
+		}
+		t := z.Token()
+		switch tt {
+		case html.TextToken:
+			tb.text(t.Data)
+		case html.StartTagToken, html.SelfClosingTagToken:
+			tb.start(t)
+		case html.EndTagToken:
+			tb.end(t.Data)
+		}
+	}
+	return tb.root
+}
+
+func (tb *treeBuilder) current() *node { return tb.open[len(tb.open)-1] }
+
+func (tb *treeBuilder) appendChild(n *node) {
+	parent := tb.current()
+	n.parent = parent
+	parent.children = append(parent.children, n)
+}
+
+func (tb *treeBuilder) reopen() {
+	pending := tb.pending
+	tb.pending = nil
+	for _, p := range pending {
+		n := &node{tag: p.tag, attrs: p.attrs}
+		tb.appendChild(n)
+		tb.open = append(tb.open, n)
+	}
+}
+
+func (tb *treeBuilder) text(s string) {
+	if strings.TrimSpace(s) != "" {
+		tb.reopen()
+	}
+	tb.appendChild(&node{text: s})
+}
+
+func (tb *treeBuilder) start(t html.Token) {
+	if t.Data == "a" && tb.isOpen("a") {
+		// no nested links. Close the open one, unless we're inside
+		// something that becomes plain text anyway
+		tb.end("a")
+	}
+	n := &node{tag: t.Data, attrs: t.Attr}
+	if inlineTags[t.Data] || voidTags[t.Data] {
+		tb.reopen()
+	} else if tb.inParagraph() {
+		// Block inside a <p>. Close the p now, its </p> gets dropped later.
+		para := tb.openParagraph()
+		tb.end("p")
+		switch {
+		case t.Data == "p":
+		case endsWithBreak(para):
+			// Ends on a <br>. Tidy unwraps these, "a<br>" before a table
+			// stays bare text
+			unwrap(para)
+		default:
+			tb.cutPara, tb.cutBy = para, n
+		}
+	}
+	tb.appendChild(n)
+	if !voidTags[t.Data] && t.Type != html.SelfClosingTagToken {
+		tb.open = append(tb.open, n)
+	}
+}
+
+func (tb *treeBuilder) openParagraph() *node {
+	for i := len(tb.open) - 1; i > 0; i-- {
+		if tb.open[i].tag == "p" {
+			return tb.open[i]
+		}
+	}
+	return nil
+}
+
+func endsWithBreak(n *node) bool {
+	for i := len(n.children) - 1; i >= 0; i-- {
+		c := n.children[i]
+		if c.tag == "" && strings.TrimSpace(c.text) == "" {
+			continue
+		}
+		return c.tag == "br"
+	}
+	return false
+}
+
+func unwrap(n *node) {
+	parent := n.parent
+	var kids []*node
+	for _, c := range parent.children {
+		if c != n {
+			kids = append(kids, c)
+			continue
+		}
+		for _, g := range n.children {
+			g.parent = parent
+			kids = append(kids, g)
+		}
+	}
+	parent.children = kids
+}
+
+func (tb *treeBuilder) inMarked() bool {
+	for _, n := range tb.open {
+		for _, a := range n.attrs {
+			if a.Key == plainTextMark {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (tb *treeBuilder) isOpenNode(n *node) bool {
+	for _, o := range tb.open {
+		if o == n {
+			return true
+		}
+	}
+	return false
+}
+
+func (tb *treeBuilder) isOpen(tag string) bool {
+	for _, n := range tb.open[1:] {
+		if n.tag == tag {
+			return true
+		}
+	}
+	return false
+}
+
+// true if there's an open <p> and only inline stuff above it
+func (tb *treeBuilder) inParagraph() bool {
+	for i := len(tb.open) - 1; i > 0; i-- {
+		switch tag := tb.open[i].tag; {
+		case tag == "p":
+			return true
+		case !inlineTags[tag]:
+			return false
+		}
+	}
+	return false
+}
+
+// end tags that can't close past these (</li> stops at a list etc.)
+var endScope = map[string]map[string]bool{
+	"li": {"ul": true, "ol": true},
+	"dt": {"dl": true},
+	"dd": {"dl": true},
+	"td": {"table": true, "tr": true},
+	"th": {"table": true, "tr": true},
+	"tr": {"table": true},
+}
+
+func (tb *treeBuilder) end(tag string) {
+	i := len(tb.open) - 1
+	for i > 0 && tb.open[i].tag != tag {
+		if endScope[tag][tb.open[i].tag] {
+			i = 0
+			break
+		}
+		i--
+	}
+	if i == 0 {
+		// Nothing open by that name, maybe it closes a pending one
+		for j := len(tb.pending) - 1; j >= 0; j-- {
+			if tb.pending[j].tag == tag {
+				tb.pending = append(tb.pending[:j], tb.pending[j+1:]...)
+				return
+			}
+		}
+		if tag == "p" && tb.cutPara != nil && tb.isOpenNode(tb.cutBy) {
+			unwrap(tb.cutPara)
+			tb.cutPara, tb.cutBy = nil, nil
+		}
+		return // stray, drop it
+	}
+	// Inline elements inside carry over to the next content.
+	if inlineTags[tag] {
+	}
+	var inner []*node
+	for _, n := range tb.open[i+1:] {
+		if inlineTags[n.tag] && !n.noCarry {
+			inner = append(inner, n)
+		}
+	}
+	tb.open = tb.open[:i]
+	tb.pending = append(inner, tb.pending...)
+}
+
+// unwrapParagraphs strips the <p>s inside a list item along with the
+// whitespace between them. Two paragraphs a and b end up as "ab".
+func unwrapParagraphs(n *node) {
+	n.children = mergeText(n.children)
+	// blank line in the item = two paragraphs (with or without <p>),
+	// nothing stays between them
+	for _, c := range n.children {
+		if c.tag == "" {
+			c.text = paragraphGap.ReplaceAllString(c.text, "")
+		}
+	}
+	if !hasChild(n, "p") {
+		n.children = dropEmptyText(n.children)
+		return
+	}
+	var kept []*node
+	for i, c := range n.children {
+		if c.tag == "p" {
+			for _, g := range c.children {
+				g.parent = n
+				kept = append(kept, g)
+			}
+			continue
+		}
+		if c.tag == "" {
+			if i+1 < len(n.children) && n.children[i+1].tag == "p" {
+				c.text = strings.TrimRight(c.text, spaceChars)
+			}
+			if i > 0 && n.children[i-1].tag == "p" {
+				c.text = strings.TrimLeft(c.text, spaceChars)
+			}
+		}
+		kept = append(kept, c)
+	}
+	n.children = dropEmptyText(kept)
+}
+
+// whitespace with a blank line in it
+var paragraphGap = regexp.MustCompile(`[ \t\r\f]*\n[ \t\r\f]*\n[ \t\n\r\f]*`)
+
+// The renderer puts this on elements that have to come out as plain text
+// (TOC entries for example). flattenMarked strips it again before output.
+const plainTextMark = "data-wikitm-plain"
+
+func flattenMarked(n *node) {
+	for i, a := range n.attrs {
+		if a.Key == plainTextMark {
+			n.attrs = append(n.attrs[:i:i], n.attrs[i+1:]...)
+			text := &node{text: textOf(n), parent: n}
+			n.children = []*node{text}
+			return
+		}
+	}
+	for _, c := range n.children {
+		flattenMarked(c)
+	}
+}
+
+func textOf(n *node) string {
+	if n.tag == "" {
+		return n.text
+	}
+	var b strings.Builder
+	for _, c := range n.children {
+		b.WriteString(textOf(c))
+	}
+	return b.String()
+}
+
+func mergeText(nodes []*node) []*node {
+	var out []*node
+	for _, c := range nodes {
+		if c.tag == "" && len(out) > 0 && out[len(out)-1].tag == "" {
+			out[len(out)-1].text += c.text
+			continue
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
+func hasChild(n *node, tags ...string) bool {
+	for _, c := range n.children {
+		for _, t := range tags {
+			if c.tag == t {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+const spaceChars = " \t\n\r\f"
+
+func dropEmptyText(nodes []*node) []*node {
+	var kept []*node
+	for _, c := range nodes {
+		if c.tag == "" && c.text == "" {
+			continue
+		}
+		kept = append(kept, c)
+	}
+	return kept
+}
+
+// XHTML, same as Tidy's output
+func writeNode(b *strings.Builder, n *node) {
+	if n.tag == "" {
+		b.WriteString(escaper.Replace(n.text))
+		return
+	}
+	b.WriteString("<" + n.tag)
+	for _, a := range n.attrs {
+		b.WriteString(" " + a.Key + `="` + escaper.Replace(a.Val) + `"`)
+	}
+	if voidTags[n.tag] {
+		b.WriteString(" />")
+		return
+	}
+	b.WriteString(">")
+	for _, c := range n.children {
+		writeNode(b, c)
+	}
+	b.WriteString("</" + n.tag + ">")
+}

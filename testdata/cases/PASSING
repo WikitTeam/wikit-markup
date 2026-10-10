@@ -124,6 +124,11 @@ source/many-newlines
 source/spaces-between
 source/tab
 source/whitespace-lines
+tidy/bold-open-end
+tidy/pcut-note
+tidy/pcut-tabview
+tidy/space-in-bold-end
+tidy/span-unclosed
 typography/dash
 typography/double-quotes
 typography/ellipsis

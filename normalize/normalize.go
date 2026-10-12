@@ -58,6 +58,11 @@ var spaces = regexp.MustCompile(`[ \t\r\n\f]+`)
 // This is a tokenizer.
 // it does not repair broken HTML, so structural differences
 // (such as missing Tidy fixes) stay visble in the comparison
+//
+// Whitespace collapses (dropped next to blocks and <br>, <pre> untouched).
+// Entities are decoded and re-escaped so &#39; == ', nbsp stays "&nbsp;".
+// Lowercase names, sorted attributes, random ids masked, comments gone,
+// one block element per line.
 func HTML(s string) string {
 	var toks []html.Token
 	z := html.NewTokenizer(strings.NewReader(s))

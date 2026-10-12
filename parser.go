@@ -33,7 +33,8 @@ func (p *parser) addToken(t token) string {
 // htmlspecialchars with ENT_COMPAT. ' untouched, &amp; -> &amp;amp;
 var escaper = strings.NewReplacer("&", "&amp;", `"`, "&quot;", "'", "&#039;", "<", "&lt;", ">", "&gt;")
 
-// render puts the token html back
+// render escapes the text and swaps placeholders for token HTML. Token HTML
+// isn't scanned again, a token can't expand into another placeholder.
 func (p *parser) render() string {
 	var b strings.Builder
 	rest := p.src

@@ -1,0 +1,32 @@
+package wikitm
+
+import (
+	"regexp"
+	"strings"
+)
+
+var spanPattern = &blockPattern{
+	head: regexp.MustCompile(`(?i)^\[\[span(_)?(\s[^\]]*)?\]\]`),
+	end:  endTag("[[/span]]", ""),
+}
+
+// Body stays in the source, blank lines and all. [[span_]] trims newlines
+// at the edges, and a line starting with it gets no <p> (same as [[a_]]).
+func spanRule(p *parser) {
+	p.replaceBlocks(spanPattern, func(m *nestedMatch) string {
+		open := "<span" + attrsHTML(readAttrs(m.head[2])) + ">"
+		if m.head[1] == "_" {
+			return p.addToken(blockLiteral(open)) + strings.Trim(m.body, "\n") + p.addToken(literal("</span>"))
+		}
+		return p.addToken(literal(open)) + m.body + p.addToken(literal("</span>"))
+	})
+}
+
+var (
+	sizePattern = &blockPattern{
+		head: regexp.MustCompile(`(?is)^\[\[size\s([^\]]+)\]\]`),
+		end:  endTag("[[/size]]", ""),
+	}
+	// em/px/% or a keyword. no pt, "12pt" stays text
+	fontSize = regexp.MustCompile(`^(?:[0-9.]{1,5}(?:em|px|%)|xx-small|x-small|small|medium|large|x-large|xx-large|smaller|larger)$`)
+)

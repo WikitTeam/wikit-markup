@@ -18,6 +18,7 @@ var rules = []rule{
 	splitLineRule,
 	clearLineRule,
 	lineBreakRule,
+	spanRule,
 	brRule,
 	paragraphRule,
 	colorRule,

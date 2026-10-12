@@ -53,6 +53,7 @@ format/space-inside
 format/strike-chain
 format/strike-empty
 format/strike-in-word
+format/strike-vs-dash
 format/strike
 format/sub-chain
 format/sub-empty

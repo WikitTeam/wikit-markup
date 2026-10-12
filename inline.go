@@ -25,11 +25,12 @@ func wrapRule(re *regexp.Regexp, open, close string) rule {
 }
 
 var (
-	strongRule        = wrapRule(markupPattern("**"), "<strong>", "</strong>")
-	emphasisRule      = wrapRule(markupPattern("//"), "<em>", "</em>")
-	underlineRule     = wrapRule(markupPattern("__"), `<span style="text-decoration: underline;">`, "</span>")
+	strongRule    = wrapRule(markupPattern("**"), "<strong>", "</strong>")
+	emphasisRule  = wrapRule(markupPattern("//"), "<em>", "</em>")
+	underlineRule = wrapRule(markupPattern("__"), `<span style="text-decoration: underline;">`, "</span>")
+	// needs text inside, "a----b" is a pair of dashes (typography)
 	strikethroughRule = wrapRule(
-		regexp.MustCompile(`--(.+?)--`),
+		regexp.MustCompile(`--([^`+space+`](?:.*?[^`+space+`])??)--`),
 		`<span style="text-decoration: line-through;">`, "</span>")
 	superscriptRule = wrapRule(markupPattern("^^"), "<sup>", "</sup>")
 	subscriptRule   = wrapRule(markupPattern(",,"), "<sub>", "</sub>")

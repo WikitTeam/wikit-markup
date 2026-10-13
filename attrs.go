@@ -61,7 +61,8 @@ func readAttrs(s string) []attr {
 		if _, seen := vals[key]; !seen {
 			order = append(order, key)
 		}
-		vals[key] = unquote(m[1])
+		// newlines in values become spaces
+		vals[key] = strings.ReplaceAll(unquote(m[1]), "\n", " ")
 	}
 	var out []attr
 	for _, key := range order {

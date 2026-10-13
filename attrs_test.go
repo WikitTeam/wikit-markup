@@ -22,6 +22,7 @@ func TestParseAttrs(t *testing.T) {
 		{`id="u-x"`, []attr{{"id", "u-x"}}},
 		{`onclick="x()" data-x="1" aria-label="l" href="/x"`, []attr{{"data-x", "1"}, {"aria-label", "l"}}},
 		{`title="a \"b\" c"`, []attr{{"title", `a "b" c`}}},
+		{"class=\"a\nb\"", []attr{{"class", "a b"}}},
 		{`hidden="yes" tabindex="1"`, []attr{{"hidden", "hidden"}, {"tabindex", "1"}}},
 		{`hidden="no" width="10"`, []attr{{"width", "10"}}},
 	}

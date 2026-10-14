@@ -64,12 +64,3 @@ func (p *parser) render() string {
 type literal string
 
 func (l literal) html(*parser) string { return string(l) }
-
-// debugTokens lists the tokens, for printf debugging
-func (p *parser) debugTokens() string {
-	var b strings.Builder
-	for i, t := range p.tokens {
-		b.WriteString(strconv.Itoa(i) + ": " + t.html(p) + "\n")
-	}
-	return b.String()
-}

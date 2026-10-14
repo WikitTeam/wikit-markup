@@ -1,0 +1,3 @@
+[[div onclick="x()" data-x="1" aria-label="l" foo="bar"]]
+x
+[[/div]]

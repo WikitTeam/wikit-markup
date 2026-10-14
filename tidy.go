@@ -7,7 +7,9 @@ import (
 	"golang.org/x/net/html"
 )
 
-// tidy does what libtidy does to wikidot's output
+// Wikidot pipes every page through HTML Tidy at the very end. A lot of what
+// looks like Wikidot behavior is actually Tidy, e.g. in **a //b** c// the
+// italics get closed and reopened around </strong>. This mimics libtidy.
 
 type node struct {
 	tag      string // "" for text

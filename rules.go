@@ -21,6 +21,7 @@ var rules = []rule{
 	lineBreakRule,
 	spanRule,
 	divRule,
+	alignRule,
 	brRule,
 	paragraphRule,
 	colorRule,

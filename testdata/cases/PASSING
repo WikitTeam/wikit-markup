@@ -1,4 +1,9 @@
+align/center
+align/justify
+align/left
+align/right
 attrs/align-inline
+attrs/align-nested
 attrs/align-not-line-start
 attrs/bare-name
 attrs/bracket-in-value

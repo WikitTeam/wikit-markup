@@ -30,3 +30,15 @@ var (
 	// em/px/% or a keyword. no pt, "12pt" stays text
 	fontSize = regexp.MustCompile(`^(?:[0-9.]{1,5}(?:em|px|%)|xx-small|x-small|small|medium|large|x-large|xx-large|smaller|larger)$`)
 )
+
+func sizeRule(p *parser) {
+	p.replaceBlocks(sizePattern, func(m *nestedMatch) string {
+		size := strings.TrimSpace(m.head[1])
+		if !fontSize.MatchString(size) {
+			// leave it (and everything inside), next pass skips it too
+			return p.src[m.start:m.end]
+		}
+		open := `<span style="font-size:` + size + `;">`
+		return p.addToken(literal(open)) + m.body + p.addToken(literal("</span>"))
+	})
+}

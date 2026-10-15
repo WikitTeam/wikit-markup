@@ -20,6 +20,7 @@ var rules = []rule{
 	clearLineRule,
 	lineBreakRule,
 	spanRule,
+	sizeRule,
 	divRule,
 	alignRule,
 	brRule,

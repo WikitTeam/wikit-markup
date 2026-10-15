@@ -25,6 +25,7 @@ attrs/id-prefix
 attrs/javascript-style
 attrs/no-space-between
 attrs/single-quotes
+attrs/size-nested
 attrs/size-style
 attrs/spaces-around-equals
 attrs/span-multiline
@@ -85,6 +86,8 @@ format/color-space
 format/color-underscore
 format/color-unknown-name
 format/color-upper
+format/crossed-size
+format/crossed-size2
 format/crossed
 format/italic-empty
 format/italic-in-word
@@ -95,6 +98,7 @@ format/mono
 format/multiline
 format/nested
 format/size-extra-arg
+format/size
 format/space-inside
 format/strike-chain
 format/strike-empty
@@ -201,6 +205,7 @@ tidy/div-inside-span
 tidy/empty-div-class
 tidy/empty-div
 tidy/empty-heading-star
+tidy/empty-size
 tidy/empty-span-class
 tidy/empty-span-style
 tidy/nested-empty

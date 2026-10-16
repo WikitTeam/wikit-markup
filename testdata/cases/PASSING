@@ -45,6 +45,12 @@ container/div
 container/nested-div
 container/span-underscore
 container/span
+cross/align-bold
+cross/bold-italic
+cross/bold-paragraphs
+cross/bold-space
+cross/bold-span
+cross/color-bold
 cross/div-bold-lines
 cross/div-unclosed
 cross/divu-align-text

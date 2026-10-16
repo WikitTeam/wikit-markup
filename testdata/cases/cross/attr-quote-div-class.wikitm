@@ -1,0 +1,3 @@
+[[div class="c-{$x} {$y}" style="--i: url("{$y}")"]]
+a
+[[/div]]

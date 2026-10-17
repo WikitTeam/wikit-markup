@@ -6,7 +6,8 @@ import (
 )
 
 var (
-	whitespaceLine = regexp.MustCompile(`(?m)^\s+$`)
+	// ASCII whitespace only, a line of U+3000 isn't blank
+	whitespaceLine = regexp.MustCompile(`(?m)^[ \t\n\v\f\r]+$`)
 	manyNewlines   = regexp.MustCompile(`(\n *){3,}`)
 )
 

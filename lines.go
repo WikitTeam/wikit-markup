@@ -6,10 +6,10 @@ import (
 )
 
 // fixed block HTML like <hr />
-type blockLiteral string
+type blockHTML string
 
-func (b blockLiteral) html(*parser) string { return string(b) }
-func (blockLiteral) block()                {}
+func (b blockHTML) html(*parser) string { return string(b) }
+func (blockHTML) block()                {}
 
 // id is "" for "++* text" headings, those stay out of the TOC
 type headingStart struct {
@@ -59,14 +59,14 @@ func headingRule(p *parser) {
 
 func hrRule(p *parser) {
 	p.replace(hrLine, func([]string) string {
-		return "\n" + p.addToken(blockLiteral("<hr />\n")) + "\n\n"
+		return "\n" + p.addToken(blockHTML("<hr />\n")) + "\n\n"
 	})
 }
 
 // ==== line. Hidden, in a _template page it splits off the notes.
 func splitLineRule(p *parser) {
 	p.replace(separator, func([]string) string {
-		return "\n" + p.addToken(blockLiteral(`<div class="content-separator" style="display: none:"></div>`+"\n")) + "\n\n"
+		return "\n" + p.addToken(blockHTML(`<div class="content-separator" style="display: none:"></div>`+"\n")) + "\n\n"
 	})
 }
 
@@ -81,7 +81,7 @@ func clearLineRule(p *parser) {
 			side = "right"
 		}
 		div := `<div style="clear:` + side + `; height: 0px; font-size: 1px"></div>` + "\n"
-		return "\n\n" + p.addToken(blockLiteral(div)) + "\n\n"
+		return "\n\n" + p.addToken(blockHTML(div)) + "\n\n"
 	})
 }
 

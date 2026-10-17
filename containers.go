@@ -71,7 +71,7 @@ var alignNames = map[string]string{"=": "center", "<": "left", ">": "right", "==
 func alignRule(p *parser) {
 	p.replaceBlocks(alignPattern, func(m *nestedMatch) string {
 		// text right before stays in its <p>, Tidy closes it ("x⏎[[=]]" -> <p>x<br></p>)
-		open := p.addToken(blockLiteral(`<div style="text-align: ` + alignNames[m.head[1]] + `;">`))
+		open := p.addToken(blockHTML(`<div style="text-align: ` + alignNames[m.head[1]] + `;">`))
 		close := p.addToken(blockEnd("</div>"))
 		return open + "\n\n" + m.body + "\n\n" + close
 	})

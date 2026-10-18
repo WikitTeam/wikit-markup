@@ -105,7 +105,8 @@ func nextCandidate(s string, i int) int {
 
 // replaceBlocks replaces nested blocks with fn
 func (p *parser) replaceBlocks(pat *blockPattern, fn func(m *nestedMatch) string) {
-	for {
+	// every pass eats at least one start tag, the cap is just in case
+	for pass := 0; pass < 10000; pass++ {
 		s := p.src
 		m := newMatcher(s, pat)
 		var b strings.Builder

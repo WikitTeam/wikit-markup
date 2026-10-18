@@ -40,7 +40,6 @@ block/escaped-quote
 block/unclosed
 block/unquoted-arg
 container/attr-filter
-container/div-underscore
 container/div
 container/nested-div
 container/span-underscore
@@ -57,8 +56,9 @@ cross/divu-align-text
 cross/divu-align
 cross/divu-div
 cross/divu-edge-blank
-cross/divu-heading
-cross/divu-span-blank
+cross/divu-head-blank
+cross/divu-inner-blank
+cross/divu-nested-blank
 cross/dup-bold
 cross/dup-div-first
 cross/dup-inline-start

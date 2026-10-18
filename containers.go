@@ -30,19 +30,17 @@ var divPattern = &blockPattern{
 	end:  endTag("[[/div]]", " "),
 }
 
-var blankLines = regexp.MustCompile(`\n[ \t]*\n[ \t\n]*`)
-
 // divRule puts blank lines around the body so it gets its own paragraphs.
 //
-// [[div_]] makes no paragraphs, the body becomes one line: edge newlines
-// and blank lines go, "a⏎⏎b" is "ab".
+// [[div_]] only drops the newlines at the edges, first and last line stick
+// to the tags and get no <p>. Middle ones still do, "a⏎⏎b⏎⏎c" is
+// a, <p>b</p>, c.
 func divRule(p *parser) {
 	p.replaceBlocks(divPattern, func(m *nestedMatch) string {
 		open := p.addToken(blockStart("<div" + attrsHTML(readAttrs(m.head[3])) + ">"))
 		close := p.addToken(blockEnd("</div>"))
 		if m.head[2] == "_" {
-			body := blankLines.ReplaceAllString(strings.Trim(m.body, "\n"), "")
-			return m.head[1] + m.head[1] + open + body + close
+			return m.head[1] + m.head[1] + open + strings.Trim(m.body, "\n") + close
 		}
 		return m.head[1] + m.head[1] + open + "\n\n" + m.body + "\n\n" + close
 	})

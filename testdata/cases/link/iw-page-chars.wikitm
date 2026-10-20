@@ -1,0 +1,13 @@
+[wikipedia:a(b) x]
+
+[wikipedia:a%20b x]
+
+[wikipedia:a,b x]
+
+[wikipedia:a'b x]
+
+[wikipedia:日本 x]
+
+[wikipedia:a?b x]
+
+[wikipedia:a!b x]

@@ -22,6 +22,10 @@ type parser struct {
 	opts   Options
 
 	headings int // headings numbered so far, for their ids
+
+	// so we ask the host once, answer cached in pageTitles
+	linkedPages []string
+	pageTitles  map[string]string
 }
 
 func (p *parser) addToken(t token) string {

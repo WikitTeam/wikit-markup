@@ -1,0 +1,19 @@
+[foo:a(b) x]
+
+[foo:a"b x]
+
+[foo: x]
+
+[foo:a x y]
+
+[f-o:a x]
+
+[f_o.o:a x]
+
+[:a x]
+
+[foo:a]
+
+[1:a x]
+
+[foo:a	b x]

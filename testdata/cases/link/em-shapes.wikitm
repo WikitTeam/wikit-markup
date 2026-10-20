@@ -1,0 +1,19 @@
+[a@b.com **x**]
+
+a@b.c<d
+
+x a@b.com y
+
+a@@b.com
+
+a@b..com
+
+-a@b.com
+
+a@-b.com
+
+a@b.c-
+
+[a@b.com x y]
+
+é@b.com

@@ -1,0 +1,9 @@
+[/path Label]
+
+[/ label]
+
+[/path?x=1&y=2 label]
+
+[/a"b label]
+
+[/a'b label]

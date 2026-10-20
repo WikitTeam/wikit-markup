@@ -13,6 +13,7 @@ var rules = []rule{
 	backquoteRawRule,
 	commentRule,
 	joinLinesRule,
+	pageLinkRule,
 	divGapRule,
 	headingRule,
 	hrRule,

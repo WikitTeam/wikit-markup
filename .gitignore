@@ -1,2 +1,4 @@
 *.test
+/testdata/cases/3/
+/oracle/
 /dev/

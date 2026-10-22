@@ -72,12 +72,17 @@ cross/dup-two-divs
 cross/heading-bold
 cross/italic-link
 cross/link-bold-label
+cross/pbr-align-after-para
+cross/pbr-align-bold
+cross/pbr-align-two
+cross/pbr-align
 cross/pbr-clear
 cross/pbr-div-after-para
 cross/pbr-div
 cross/pbr-divu
 cross/pbr-heading
 cross/pbr-hr
+cross/pbr-left
 cross/raw-space-alone
 cross/raw-space-edge
 cross/raw-space-in-span

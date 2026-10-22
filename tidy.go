@@ -142,6 +142,8 @@ func (tb *treeBuilder) start(t html.Token) {
 		tb.end("p")
 		switch {
 		case t.Data == "p":
+		case endsWithBreak(para) && t.Data == "div":
+			// stays a paragraph before a div ("x<br>" then [[=]] -> <p>x<br></p>)
 		case endsWithBreak(para):
 			// Ends on a <br>. Tidy unwraps these, "a<br>" before a table
 			// stays bare text

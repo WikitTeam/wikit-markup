@@ -25,9 +25,9 @@ func fillSpaces(s string) string {
 }
 
 // old raw syntax with two backquotes each side, no span
-type textOnly string
+type plainText string
 
-func (t textOnly) html(*parser) string { return escaper.Replace(string(t)) }
+func (t plainText) html(*parser) string { return escaper.Replace(string(t)) }
 
 var (
 	// runs before @@, "@@<b>@@" is @<b>@ with @ on each side
@@ -54,7 +54,7 @@ func rawRule(p *parser) {
 // no apostrophe allowed inside
 func backquoteRawRule(p *parser) {
 	p.replaceNotAfter(backquoteRaw, '`', func(m []string) string {
-		return p.addToken(textOnly(m[1]))
+		return p.addToken(plainText(m[1]))
 	})
 }
 

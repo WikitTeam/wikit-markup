@@ -26,6 +26,7 @@ var rules = []rule{
 	alignRule,
 	brRule,
 	paragraphRule,
+	urlRule,
 	colorRule,
 	strongRule,
 	emphasisRule,

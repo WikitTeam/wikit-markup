@@ -30,19 +30,20 @@ var voidTags = map[string]bool{
 	"source": true, "track": true, "wbr": true,
 }
 
-// randomIDs用于替换掉Wikidot的输出中的随机ID，将他们统一为一个占位符，防止比较时误判
+// Random / hash ids on both sides. Replaced in attributes and in text too,
+// tabview ids show up inside a <script>.
 var randomIDs = []struct {
 	re   *regexp.Regexp
 	repl string
 }{
-	// [[html]] blocks become iframes whose src ends in a content hash
-	{regexp.MustCompile(`/html/[0-9a-f]+-\d+`), "/html/X"},
-	// [[tabview]] ids: wiki-tabview-<xxxxx> and tabView<xxxx>
-	{regexp.MustCompile(`(wiki-tabview-|tabView)[0-9a-f]{32}`), "${1}X"},
-	// statics files with a hash in the CDN: ..../v--c5ce02208cf9/...
-	{regexp.MustCompile(`/v--[0-9a-f]+/`), "/v--X/"},
-	// [((bibcite x))] like this: bibcite-1-11950a
+	// bibcite-1-11950a
 	{regexp.MustCompile(`(bibcite-\d+)-[0-9a-f]+`), "$1-X"},
+	// [[html]] iframe src ends in a content hash
+	{regexp.MustCompile(`/html/[0-9a-f]+-\d+`), "/html/X"},
+	// wiki-tabview-<md5>, and the tabView<md5> JS variable
+	{regexp.MustCompile(`(wiki-tabview-|tabView)[0-9a-f]{32}`), "${1}X"},
+	// versioned static path .../v--c5ce02208cf9/...
+	{regexp.MustCompile(`/v--[0-9a-f]+/`), "/v--X/"},
 }
 
 func unrandom(s string) string {

@@ -267,6 +267,11 @@ link/bu-punct
 link/bu-schemes
 link/bu-shapes
 link/category
+link/em-around
+link/em-bare
+link/em-label-unicode
+link/em-label
+link/em-shapes
 link/fl-anchor-bad
 link/fl-anchor-empty
 link/fl-anchor-nolabel

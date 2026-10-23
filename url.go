@@ -77,6 +77,15 @@ var (
 	bareEmail      = regexp.MustCompile(`(?i)` + emailAddress)
 )
 
+func emailRule(p *parser) {
+	p.replace(describedEmail, func(m []string) string {
+		return p.addToken(emailLink{address: m[1], text: m[2]})
+	})
+	p.replace(bareEmail, func(m []string) string {
+		return p.addToken(emailLink{address: m[0], text: m[0]})
+	})
+}
+
 // Plain mailto:. We skip Wikidot's reversed-text <span class="wiki-email">
 // obfuscation thing.
 type emailLink struct{ address, text string }

@@ -28,6 +28,7 @@ var rules = []rule{
 	brRule,
 	paragraphRule,
 	urlRule,
+	emailRule,
 	colorRule,
 	strongRule,
 	emphasisRule,

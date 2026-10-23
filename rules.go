@@ -22,6 +22,7 @@ var rules = []rule{
 	lineBreakRule,
 	spanRule,
 	sizeRule,
+	anchorBlockRule,
 	divRule,
 	alignRule,
 	brRule,

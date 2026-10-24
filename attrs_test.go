@@ -27,8 +27,8 @@ func TestParseAttrs(t *testing.T) {
 		{`hidden="no" width="10"`, []attr{{"width", "10"}}},
 	}
 	for _, tt := range tests {
-		if got := readAttrs(tt.in); !reflect.DeepEqual(got, tt.want) {
-			t.Errorf("readAttrs(%q) = %v, want %v", tt.in, got, tt.want)
+		if got := parseAttrs(tt.in); !reflect.DeepEqual(got, tt.want) {
+			t.Errorf("parseAttrs(%q) = %v, want %v", tt.in, got, tt.want)
 		}
 	}
 }

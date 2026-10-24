@@ -14,7 +14,7 @@ var spanPattern = &blockPattern{
 // at the edges, and a line starting with it gets no <p> (same as [[a_]]).
 func spanRule(p *parser) {
 	p.replaceBlocks(spanPattern, func(m *nestedMatch) string {
-		open := "<span" + attrsHTML(readAttrs(m.head[2])) + ">"
+		open := "<span" + attrsHTML(parseAttrs(m.head[2])) + ">"
 		if m.head[1] == "_" {
 			return p.addToken(blockHTML(open)) + strings.Trim(m.body, "\n") + p.addToken(literal("</span>"))
 		}

@@ -51,9 +51,9 @@ func setOf(names ...string) map[string]bool {
 	return m
 }
 
-// readAttrs keeps the allowed attributes, in order of first appearance.
+// parseAttrs keeps the allowed attributes, in order of first appearance.
 // Last value wins, empty value = dropped.
-func readAttrs(s string) []attr {
+func parseAttrs(s string) []attr {
 	var order []string
 	vals := map[string]string{}
 	for _, m := range attrPairs(s) {

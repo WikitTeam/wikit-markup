@@ -242,6 +242,12 @@ heading/toc-link
 heading/trailing-plus
 heading/two-spaces
 heading/with-break
+include/in-raw
+include/noinclude
+include/not-line-start
+include/trailing-text
+include/two-on-line
+include/var-in-page
 lines/break-end
 lines/break-no-space
 lines/break-trailing-space

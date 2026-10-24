@@ -23,6 +23,9 @@ type parser struct {
 
 	headings int // headings numbered so far, for their ids
 
+	// for Result
+	included []string
+
 	// so we ask the host once, answer cached in pageTitles
 	linkedPages []string
 	pageTitles  map[string]string

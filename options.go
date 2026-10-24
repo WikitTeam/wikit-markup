@@ -7,7 +7,10 @@ package wikitm
 // None of the interface methods can fail. If the host can't answer it
 // returns the zero value.
 type Options struct {
-	Pages Pages
+	Pages    Pages
+	Includes Includes
+	// IncludeDepth caps nested include rounds. 0 = 5 like Wikidot.
+	IncludeDepth int
 }
 
 // Pages does page name normalization and existence checks for links.
@@ -21,4 +24,17 @@ type Pages interface {
 	// keys mean the page doesn't exist, "" means it exists but has no
 	// title. Names come from PageName.
 	PageTitles(names []string) map[string]string
+}
+
+// Includes fetches the pages [[include]] pulls in.
+//
+// Names are trimmed and that's it. Case, categories, ":site:" prefixes and
+// whether a page can be included at all are the host's problem.
+type Includes interface {
+	// IncludeSources returns name -> source. Leave a name out if it can't
+	// be included.
+	IncludeSources(names []string) map[string]string
+	// IncludeError is the markup shown instead of an include that failed,
+	// like a "page doesn't exist" box. Gets parsed with the rest of the page.
+	IncludeError(name string) string
 }

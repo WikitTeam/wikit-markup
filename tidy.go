@@ -48,16 +48,6 @@ var rawContent = map[string]bool{
 	"pre": true, "textarea": true, "script": true, "style": true,
 }
 
-// dumpTree is for debugging
-func dumpTree(n *node, depth int) string {
-	var b strings.Builder
-	b.WriteString(strings.Repeat("  ", depth) + n.tag + " " + n.text + "\n")
-	for _, c := range n.children {
-		b.WriteString(dumpTree(c, depth+1))
-	}
-	return b.String()
-}
-
 func tidy(s string) string {
 	root := buildTree(s)
 	fixLists(root)

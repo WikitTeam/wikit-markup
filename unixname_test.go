@@ -29,8 +29,8 @@ func TestUnixName(t *testing.T) {
 		{"Straße", "strasse"},
 	}
 	for _, c := range cases {
-		if got := toUnixName(c.in); got != c.want {
-			t.Errorf("toUnixName(%q) = %q, want %q", c.in, got, c.want)
+		if got := unixName(c.in); got != c.want {
+			t.Errorf("unixName(%q) = %q, want %q", c.in, got, c.want)
 		}
 	}
 }

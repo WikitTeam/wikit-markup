@@ -119,12 +119,12 @@ func targetAttr(newTab bool) string {
 	return ""
 }
 
-// host decides, otherwise toUnixName (and "_default:" gets dropped)
+// host decides, otherwise unixName (and "_default:" gets dropped)
 func (p *parser) pageName(written string) string {
 	if p.opts.Pages != nil {
 		return p.opts.Pages.PageName(written)
 	}
-	return strings.TrimPrefix(toUnixName(written), "_default:")
+	return strings.TrimPrefix(unixName(written), "_default:")
 }
 
 // First call fetches titles for every page linked so far in one go.

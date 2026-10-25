@@ -11,6 +11,10 @@ type Options struct {
 	Includes Includes
 	// IncludeDepth caps nested include rounds. 0 = 5 like Wikidot.
 	IncludeDepth int
+	// IncludeLimit caps how big (bytes) the source can get from includes.
+	// The include that would go over, and all after it, stay as text.
+	// 0 = 30 MB.
+	IncludeLimit int
 }
 
 // Pages does page name normalization and existence checks for links.

@@ -5,6 +5,10 @@ import "strings"
 // max include depth
 const defaultIncludeDepth = 5
 
+// Depth alone doesn't stop the blowup above, hence a size cap too.
+// 30 MB, real pages are way under.
+const defaultIncludeLimit = 30 << 20
+
 // includeRule pastes the source of each [[include page var=value | ...]]
 // in place. Runs first, the rest of the rules never know it was included.
 //
@@ -12,6 +16,8 @@ const defaultIncludeDepth = 5
 // lines. var=value is replaced in order, the first of two same names wins.
 // Unset {$var} stays. The included text gets a blank line before and after.
 // Repeat until nothing's left or we hit the depth. Leftovers stay as text.
+//
+// The size limit is ours, Wikidot doesn't have one.
 func includeRule(p *parser) {
 	depth := p.opts.IncludeDepth
 	if depth <= 0 {
@@ -40,9 +46,14 @@ func (p *parser) expandIncludes() bool {
 		p.included = append(p.included, t.name)
 	}
 	sources := p.includeSources(tags)
+	limit := p.opts.IncludeLimit
+	if limit <= 0 {
+		limit = defaultIncludeLimit
+	}
 
 	var b strings.Builder
 	last := 0
+	size := len(p.src)
 	for _, t := range tags {
 		// no host, no pages. include just vanishes (like modules do)
 		text := ""
@@ -52,6 +63,15 @@ func (p *parser) expandIncludes() bool {
 			} else {
 				text = p.opts.Includes.IncludeError(t.name)
 			}
+		}
+		size += len(text) + 4 - (t.end - t.start)
+		if size > limit {
+			if last == 0 {
+				return false
+			}
+			b.WriteString(p.src[last:])
+			p.src = b.String()
+			return false
 		}
 		b.WriteString(p.src[last:t.start])
 		b.WriteString("\n\n")

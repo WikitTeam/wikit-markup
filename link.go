@@ -60,9 +60,9 @@ func (p *parser) tripleLink(target, anchor, label string, hasAnchor, hasLabel bo
 	link := pageLink{name: name, fragment: fragment, text: label}
 	switch {
 	case !hasLabel:
-		// raw name minus category
+		// raw name minus category, but "[[[:a]]]" shows ":a"
 		link.text = target
-		if i := strings.IndexByte(target, ':'); i >= 0 {
+		if i := strings.IndexByte(target, ':'); i > 0 {
 			link.text = trimSpace(target[i+1:])
 		}
 	case label == "":

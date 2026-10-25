@@ -52,6 +52,8 @@ func anchorHref(href string) (out string, newTab bool) {
 	switch {
 	case href == "javascript:;" && !star:
 	case looksLikeURL(href), strings.HasPrefix(href, "#"):
+	case strings.Contains(href, ":"):
+		href = toUnixName(href)
 	}
 	return strings.ReplaceAll(href, " ", "%20"), newTab
 }

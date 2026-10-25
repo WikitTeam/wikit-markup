@@ -9,9 +9,11 @@ anchor/ab-anchor-name
 anchor/ab-anchor
 anchor/ab-basic
 anchor/ab-blank
+anchor/ab-data
 anchor/ab-entity-href
 anchor/ab-in-text
 anchor/ab-js-semicolon
+anchor/ab-js
 anchor/ab-link-inside
 anchor/ab-markup
 anchor/ab-multiline
@@ -76,6 +78,7 @@ container/nested-div
 container/span-underscore
 container/span
 cross/a-star-anchor
+cross/a-star-js
 cross/a-star-mailto
 cross/a-star-name
 cross/a-star-only

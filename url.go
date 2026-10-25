@@ -114,6 +114,27 @@ var (
 	interwikiDescribed = regexp.MustCompile(`\[` + interwikiSite + `:` + interwikiPage + ` ([^\]\n` + string(tokenMark) + `]+?)\]`)
 )
 
+// interwikiRule handles [site:page] and [site:page label]. Unknown site with
+// a label shows just the label, this is also what catches
+// [HTTPS://x label] and [javascript:alert(1) label]. Without a label it
+// stays text.
+func interwikiRule(p *parser) {
+	p.replace(interwikiBare, func(m []string) string {
+		base, ok := interwikiSites[strings.ToLower(m[1])]
+		if !ok {
+			return m[0]
+		}
+		return p.addToken(interwikiLink{href: base + m[2], text: m[2]})
+	})
+	p.replace(interwikiDescribed, func(m []string) string {
+		base, ok := interwikiSites[strings.ToLower(m[1])]
+		if !ok {
+			return p.addToken(plainText(m[3]))
+		}
+		return p.addToken(interwikiLink{href: base + m[2], text: m[3]})
+	})
+}
+
 // Wikidot opens these with an onclick window.open. We keep it because themes
 // select on it, and add target="_blank" for no-JS and middle click.
 type interwikiLink struct{ href, text string }

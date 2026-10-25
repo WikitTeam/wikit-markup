@@ -31,6 +31,7 @@ var rules = []rule{
 	paragraphRule,
 	urlRule,
 	emailRule,
+	interwikiRule,
 	colorRule,
 	strongRule,
 	emphasisRule,

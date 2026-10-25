@@ -357,8 +357,15 @@ link/fl-url-query
 link/fl-url-space
 link/interwiki-google
 link/interwiki-prefixes
+link/interwiki-single
 link/interwiki-space
 link/interwiki-wikipedia
+link/iw-more
+link/iw-page-chars
+link/iw-shapes
+link/iw-sites
+link/iw-unknown-html
+link/iw-unknown-shapes
 link/label-newline
 link/new-tab
 link/normalize-name
@@ -380,6 +387,7 @@ link/sb-nolabel
 link/sb-path
 link/sb-quotes
 link/sb-raw
+link/sb-schemes
 link/sb-spaces
 link/sb-unclosed
 link/triple-url

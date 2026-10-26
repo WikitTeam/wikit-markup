@@ -23,8 +23,12 @@ type parser struct {
 
 	headings int // headings numbered so far, for their ids
 
+	// Options.Collect, keep every branch
+	collect bool
 	// for Result
-	included []string
+	included   []string
+	codeBlocks []CodeBlock
+	htmlBlocks []string
 
 	// so we ask the host once, answer cached in pageTitles
 	linkedPages []string

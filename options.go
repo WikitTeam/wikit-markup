@@ -7,6 +7,8 @@ package wikitm
 // None of the interface methods can fail. If the host can't answer it
 // returns the zero value.
 type Options struct {
+	// Context defaults to a normal page.
+	Context  Context
 	Pages    Pages
 	Includes Includes
 	// IncludeDepth caps nested include rounds. 0 = 5 like Wikidot.

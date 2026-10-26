@@ -4,44 +4,60 @@ import "strings"
 
 type rule func(p *parser)
 
+// which Contexts a rule runs in
+type ruleKind int
+
+const (
+	always       ruleKind = iota
+	pageSyntax            // only on pages: [[include]], [[module]], [[toc]]
+	bracketBlock          // not in inline text: the [[...]] blocks
+	pageBlock             // [[...]] blocks not in messages either: math
+)
+
+type ruleEntry struct {
+	run  rule
+	kind ruleKind
+}
+
 // The order IS the grammar. Each rule only sees what the earlier ones left.
-var rules = []rule{
-	includeRule,
-	noincludeRule,
-	cleanSourceRule,
-	escapeMarkersRule,
-	rawEntitiesRule,
-	rawRule,
-	backquoteRawRule,
-	commentRule,
-	joinLinesRule,
-	pageLinkRule,
-	divGapRule,
-	headingRule,
-	hrRule,
-	splitLineRule,
-	clearLineRule,
-	lineBreakRule,
-	spanRule,
-	sizeRule,
-	anchorBlockRule,
-	divRule,
-	alignRule,
-	brRule,
-	paragraphRule,
-	urlRule,
-	emailRule,
-	interwikiRule,
-	colorRule,
-	strongRule,
-	emphasisRule,
-	underlineRule,
-	strikethroughRule,
-	monoRule,
-	superscriptRule,
-	subscriptRule,
-	typographyRule,
-	dropNewlinesRule,
+var rules = []ruleEntry{
+	{includeRule, pageSyntax},
+	{noincludeRule, bracketBlock},
+	{cleanSourceRule, always},
+	{escapeMarkersRule, always},
+	{codeRule, bracketBlock},
+	{rawEntitiesRule, always},
+	{rawRule, always},
+	{backquoteRawRule, always},
+	{commentRule, always},
+	{joinLinesRule, always},
+	{pageLinkRule, always},
+	{divGapRule, always},
+	{headingRule, always},
+	{hrRule, always},
+	{splitLineRule, always},
+	{clearLineRule, always},
+	{lineBreakRule, always},
+	{spanRule, bracketBlock},
+	{sizeRule, bracketBlock},
+	{anchorBlockRule, bracketBlock},
+	{divRule, bracketBlock},
+	{alignRule, bracketBlock},
+	{brRule, always},
+	{paragraphRule, always},
+	{urlRule, always},
+	{emailRule, always},
+	{interwikiRule, always},
+	{colorRule, always},
+	{strongRule, always},
+	{emphasisRule, always},
+	{underlineRule, always},
+	{strikethroughRule, always},
+	{monoRule, always},
+	{superscriptRule, always},
+	{subscriptRule, always},
+	{typographyRule, always},
+	{dropNewlinesRule, always},
 }
 
 // Source text that already contains our marker chars. tokenMark gets escaped,

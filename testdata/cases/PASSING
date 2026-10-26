@@ -123,6 +123,11 @@ cross/a-star-page
 cross/a-star-target
 cross/a-star-url
 cross/align-bold
+cross/attr-quote-div-class
+cross/attr-quote-end
+cross/attr-quote-span
+cross/attr-quote-two
+cross/attr-quote-url
 cross/bold-italic
 cross/bold-paragraphs
 cross/bold-space

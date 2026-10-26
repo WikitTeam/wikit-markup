@@ -7,14 +7,50 @@ import (
 
 type attr struct{ key, val string }
 
-// Like Wikidot we ignore CLASS="a", single quotes, spaces around "=" and
-// class="a"title="b".
-var attrPair = regexp.MustCompile(`(?:^|\s)([a-z][a-z0-9_:-]*)="((?:[^"\\]|\\.)*)"`)
+// Only the start, attrPairs finds the end. Like Wikidot we ignore CLASS="a",
+// single quotes, spaces around "=" and class="a"title="b".
+var attrPair = regexp.MustCompile(`(?:^|\s)([a-z][a-z0-9_:-]*)="`)
 
+var attrNext = regexp.MustCompile(`^\s*[a-z][a-z0-9_:-]*="`)
+
+// attrPairs lets values contain quotes. A value ends at the quote that's
+// followed by the next name=" or only whitespace, style="background:
+// url("x.png")" works. Fallback is the first quote.
 func attrPairs(s string) [][2]string {
 	var out [][2]string
-	for _, m := range attrPair.FindAllStringSubmatch(s, -1) {
-		out = append(out, [2]string{m[1], m[2]})
+	i := 0
+	// match on all of s, otherwise a glued name looks like it's at ^
+	for _, loc := range attrPair.FindAllStringSubmatchIndex(s, -1) {
+		if loc[0] < i {
+			continue // inside the previous value
+		}
+		name := s[loc[2]:loc[3]]
+		start := loc[1]
+		end, first := -1, -1
+		for k := start; k < len(s); k++ {
+			if s[k] == '\\' {
+				k++
+				continue
+			}
+			if s[k] != '"' {
+				continue
+			}
+			if first < 0 {
+				first = k
+			}
+			if rest := s[k+1:]; strings.TrimSpace(rest) == "" || attrNext.MatchString(rest) {
+				end = k
+				break
+			}
+		}
+		if end < 0 {
+			end = first
+		}
+		if end < 0 {
+			break
+		}
+		out = append(out, [2]string{name, s[start:end]})
+		i = end + 1
 	}
 	return out
 }

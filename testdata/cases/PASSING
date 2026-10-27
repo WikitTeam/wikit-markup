@@ -422,6 +422,7 @@ link/iw-shapes
 link/iw-sites
 link/iw-unknown-html
 link/iw-unknown-shapes
+link/javascript
 link/label-newline
 link/new-tab
 link/normalize-name
@@ -435,6 +436,7 @@ link/sb-anchor
 link/sb-double
 link/sb-entity
 link/sb-image
+link/sb-js
 link/sb-markup
 link/sb-nested
 link/sb-newline

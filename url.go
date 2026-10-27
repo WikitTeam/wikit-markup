@@ -22,7 +22,7 @@ var (
 		urlScheme + urlPath + `[^ \t\n/"` + string(tokenMark) + `]*` +
 		`|#[a-zA-Z0-9_\-%]*` +
 		`|/[^ \t\n"'` + string(tokenMark) + `]*` +
-		`|javascript:[^ \]]*` +
+		`|javascript:;` +
 		`) ([^\]` + string(tokenMark) + `]+)\]`)
 )
 

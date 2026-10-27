@@ -43,6 +43,7 @@ var rules = []ruleEntry{
 	{anchorBlockRule, bracketBlock},
 	{divRule, bracketBlock},
 	{alignRule, bracketBlock},
+	{listRule, always},
 	{brRule, always},
 	{paragraphRule, always},
 	{urlRule, always},

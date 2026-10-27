@@ -47,6 +47,8 @@ func unixName(s string) string {
 	for _, pair := range [][2]string{{":-", ":"}, {"-:", ":"}, {"_-", "_"}, {"-_", "_"}} {
 		s = strings.ReplaceAll(s, pair[0], pair[1])
 	}
+	// "a:-:b" -> "a::b" here, squeeze again
+	s = squeeze(s, ':')
 	s = strings.TrimPrefix(s, ":")
 	return strings.TrimSuffix(s, ":")
 }

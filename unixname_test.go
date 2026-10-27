@@ -16,6 +16,7 @@ func TestUnixName(t *testing.T) {
 		{"a_:b", "a:b"},
 		{"a-_b", "a-b"},
 		{"::a::b::", "a:b"},
+		{"a:-:b", "a:b"},
 		{"A_B:_C_D", "a-b:_c-d"},
 		{"_", "_"},
 		{":_a", "_a"},

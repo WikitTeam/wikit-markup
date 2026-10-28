@@ -209,15 +209,15 @@ func skipSpace(s string, i int) int {
 
 func (p *parser) blockTableTokens(s string, t blockTable) string {
 	var b strings.Builder
-	b.WriteString(p.addToken(blockHTML("<table" + attrsHTML(parseAttrs(t.attrs)) + ">")))
+	b.WriteString(p.addToken(blockHTML("<table" + attrString(parseAttrs(t.attrs)) + ">")))
 	for _, r := range t.rows {
-		b.WriteString(p.addToken(blockHTML("<tr" + attrsHTML(parseAttrs(r.attrs)) + ">")))
+		b.WriteString(p.addToken(blockHTML("<tr" + attrString(parseAttrs(r.attrs)) + ">")))
 		for _, c := range r.cells {
 			tag := "td"
 			if c.head {
 				tag = "th"
 			}
-			b.WriteString(p.addToken(blockHTML("<" + tag + attrsHTML(parseAttrs(c.attrs)) + ">")))
+			b.WriteString(p.addToken(blockHTML("<" + tag + attrString(parseAttrs(c.attrs)) + ">")))
 			body := p.cellBody(s, c)
 			if strings.Contains(body, "\n\n") {
 				body = "\n\n" + body + "\n\n"

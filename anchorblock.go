@@ -29,7 +29,7 @@ func anchorBlockRule(p *parser) {
 		if newTab && !slices.ContainsFunc(attrs, func(a attr) bool { return a.key == "target" }) {
 			attrs = append(attrs, attr{key: "target", val: "_blank"})
 		}
-		out := `<a href="` + escaper.Replace(link) + `"` + attrsHTML(attrs)
+		out := `<a href="` + escaper.Replace(link) + `"` + attrString(attrs)
 		var open token = literal(out + ">")
 		body := m.body
 		if m.head[1] == "_" {

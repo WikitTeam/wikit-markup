@@ -142,7 +142,7 @@ func unquote(s string) string {
 	return b.String()
 }
 
-func attrsHTML(attrs []attr) string {
+func attrString(attrs []attr) string {
 	var b strings.Builder
 	for _, a := range attrs {
 		b.WriteString(" " + a.key + `="` + escaper.Replace(a.val) + `"`)

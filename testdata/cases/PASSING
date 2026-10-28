@@ -456,7 +456,16 @@ link/url-new-tab
 link/url-with-query
 list/bullets
 list/continued
+list/deflist
+list/dl-basic
+list/dl-blank
+list/dl-colon-in
+list/dl-markup
+list/dl-multiline
+list/dl-no-def
 list/dl-no-space
+list/dl-no-term
+list/dl-text-after
 list/l-back-mixed
 list/l-blank
 list/l-continuation

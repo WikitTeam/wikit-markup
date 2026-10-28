@@ -116,6 +116,40 @@ func (p *parser) listTokens(lines string) string {
 	return b.String()
 }
 
+// deflistRule, ": term : definition" lines.
+//
+// Blank lines don't end the list, only a line that isn't ": " does. The
+// term runs to the next " : " and that can be on a later line (": a :"
+// alone pulls the next line into the term). Definition = rest of that line.
+// Lines that don't fit get dropped.
+func deflistRule(p *parser) {
+	s := p.src
+	var b strings.Builder
+	last := 0
+	for i := 0; i < len(s); {
+		if i == 0 || s[i-1] != '\n' || !strings.HasPrefix(s[i:], ": ") {
+			next := strings.IndexByte(s[i:], '\n')
+			if next < 0 {
+				break
+			}
+			i += next + 1
+			continue
+		}
+		end := deflistEnd(s, i)
+		if end < 0 {
+			break
+		}
+		b.WriteString(s[last : i-1]) // the line break before the list is replaced
+		b.WriteString("\n")
+		b.WriteString(p.deflistTokens(s[i:end]))
+		b.WriteString("\n\n")
+		last = end + 1
+		i = last
+	}
+	b.WriteString(s[last:])
+	p.src = b.String()
+}
+
 func deflistEnd(s string, start int) int {
 	for i := start; ; {
 		nl := strings.IndexByte(s[i:], '\n')

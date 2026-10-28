@@ -101,6 +101,35 @@ var (
 	cellEnd     = regexp.MustCompile(`(?i)^\[\[/(?:column|col|cell|hcell)\]\]`)
 )
 
+// blockTableRule is [[table]] / [[row]] / [[cell]]. Strict. Anything but
+// rows in a table or cells in a row (old [[column]] and [[col]] count) and
+// the whole thing stays text.
+//
+// A cell with a blank line inside gets paragraphs, otherwise it's trimmed.
+func blockTableRule(p *parser) {
+	s := p.src
+	var b strings.Builder
+	last := 0
+	for i := 0; i < len(s); {
+		k := strings.Index(s[i:], "[[")
+		if k < 0 {
+			break
+		}
+		i += k
+		t, ok := parseBlockTable(s, i)
+		if !ok {
+			i += 2
+			continue
+		}
+		b.WriteString(s[last:i])
+		b.WriteString("\n\n" + p.blockTableTokens(s, t) + "\n\n")
+		last = t.end
+		i = t.end
+	}
+	b.WriteString(s[last:])
+	p.src = b.String()
+}
+
 type blockTable struct {
 	attrs      string
 	rows       []blockRow

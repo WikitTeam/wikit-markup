@@ -1,0 +1,5 @@
+[[table class="c" style="width:100%" id="t" border="1"]]
+[[row class="r" style="color:red"]]
+[[cell class="x" style="y:z" colspan="2" rowspan="3" width="10"]]a[[/cell]]
+[[/row]]
+[[/table]]

@@ -28,7 +28,7 @@ func brRule(p *parser) {
 // a line and then a blank line
 var paragraphLine = regexp.MustCompile(`(?m)^.*?\n[ \t\n\v\f\r]*?\n`)
 
-// a line that starts with a block gets no <p>
+// a block anywhere in a line keeps the line out of <p>
 type blockToken interface {
 	token
 	block()
@@ -44,13 +44,31 @@ func paragraphRule(p *parser) {
 		if text == "" {
 			return ""
 		}
-		if t, ok := p.leadingToken(m); ok {
-			if _, isBlock := t.(blockToken); isBlock {
-				return m
-			}
+		if p.hasBlockToken(m) {
+			return m
 		}
 		return p.addToken(literal("<p>")) + text + p.addToken(literal("</p>\n\n")) + "\n\n"
 	})
+}
+
+func (p *parser) hasBlockToken(s string) bool {
+	for {
+		i := strings.IndexRune(s, tokenMark)
+		if i < 0 {
+			return false
+		}
+		if t, ok := p.leadingToken(s[i:]); ok {
+			if _, isBlock := t.(blockToken); isBlock {
+				return true
+			}
+		}
+		s = s[i+len(string(tokenMark)):]
+		j := strings.IndexRune(s, tokenMark)
+		if j < 0 {
+			return false
+		}
+		s = s[j+len(string(tokenMark)):]
+	}
 }
 
 func (p *parser) leadingToken(s string) (token, bool) {

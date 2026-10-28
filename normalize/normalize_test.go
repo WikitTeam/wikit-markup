@@ -23,6 +23,8 @@ func TestHTML(t *testing.T) {
 		{"random tabview id", `<div id="wiki-tabview-27fd0caa4659a85a5bbcaf5ef236520b"></div><script>new TabView('wiki-tabview-27fd0caa4659a85a5bbcaf5ef236520b')</script>`, `<div id="wiki-tabview-X"></div>
 <script>new TabView('wiki-tabview-X')</script>`},
 		{"upper case tags", "<P CLASS=a>x</P>", `<p class="a">x</p>`},
+		{"wikitm's marks dropped", `<a data-wikitm="tab" href="javascript:;">x</a>`, `<a href="javascript:;">x</a>`},
+		{"new window is target", `<a href="x" onclick="window.open(this.href, '_blank'); return false;">x</a>`, `<a href="x" target="_blank">x</a>`},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

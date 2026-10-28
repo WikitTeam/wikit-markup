@@ -154,8 +154,32 @@ func newline(b *strings.Builder) {
 	}
 }
 
+// == target="_blank"
+const newWindowCall = "window.open(this.href, '_blank'); return false;"
+
+// frontEndAttrs evens out the script hooks: drops our data-wikitm and
+// turns newWindowCall into target="_blank".
+func frontEndAttrs(attrs []html.Attribute) []html.Attribute {
+	var out []html.Attribute
+	newWindow := false
+	for _, a := range attrs {
+		if strings.HasPrefix(a.Key, "data-wikitm") {
+			continue
+		}
+		if a.Key == "onclick" && strings.TrimSpace(a.Val) == newWindowCall {
+			newWindow = true
+			continue
+		}
+		out = append(out, a)
+	}
+	if newWindow && !slices.ContainsFunc(out, func(a html.Attribute) bool { return a.Key == "target" }) {
+		out = append(out, html.Attribute{Key: "target", Val: "_blank"})
+	}
+	return out
+}
+
 func writeTag(b *strings.Builder, t html.Token) {
-	attrs := t.Attr
+	attrs := frontEndAttrs(t.Attr)
 	slices.SortStableFunc(attrs, func(x, y html.Attribute) int {
 		return strings.Compare(x.Key, y.Key)
 	})

@@ -40,8 +40,8 @@ func (p *parser) tripleLink(target, anchor, label string, hasAnchor, hasLabel bo
 		newTab = true
 		target = rest
 	}
-	target = trimSpace(target)
-	label = trimSpace(label)
+	target = phpTrim(target)
+	label = phpTrim(label)
 	fragment := ""
 	if hasAnchor {
 		fragment = "#" + strings.TrimRight(anchor, phpSpaces)
@@ -63,7 +63,7 @@ func (p *parser) tripleLink(target, anchor, label string, hasAnchor, hasLabel bo
 		// raw name minus category, but "[[[:a]]]" shows ":a"
 		link.text = target
 		if i := strings.IndexByte(target, ':'); i > 0 {
-			link.text = trimSpace(target[i+1:])
+			link.text = phpTrim(target[i+1:])
 		}
 	case label == "":
 		link.fromTitle = true

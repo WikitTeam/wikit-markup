@@ -45,7 +45,7 @@ func anchorBlockRule(p *parser) {
 // "*" = new tab, only for URLs and / or # links. "*javascript:;" turns into
 // a page name.
 func anchorHref(href string) (out string, newTab bool) {
-	href = trimSpace(href)
+	href = phpTrim(href)
 	star := strings.HasPrefix(href, "*")
 	href = strings.TrimPrefix(href, "*")
 	newTab = star && (looksLikeURL(href) || strings.HasPrefix(href, "#") || strings.HasPrefix(href, "/"))

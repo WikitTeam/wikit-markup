@@ -189,10 +189,10 @@ func (p *parser) deflistTokens(block string) string {
 			defEnd += sep + 3
 		}
 		b.WriteString(p.addToken(blockHTML("<dt>")))
-		b.WriteString(trimSpace(block[i+2 : sep]))
+		b.WriteString(phpTrim(block[i+2 : sep]))
 		b.WriteString(p.addToken(blockHTML("</dt>")))
 		b.WriteString(p.addToken(blockHTML("<dd>")))
-		b.WriteString(trimSpace(block[sep+3 : defEnd]))
+		b.WriteString(phpTrim(block[sep+3 : defEnd]))
 		b.WriteString(p.addToken(blockHTML("</dd>")))
 		i = defEnd
 	}

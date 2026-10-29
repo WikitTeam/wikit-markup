@@ -82,7 +82,7 @@ func (p *parser) tableTokens(rows string) string {
 				attrs = ` colspan="` + strconv.Itoa(span) + `"` + attrs
 			}
 			b.WriteString(p.addToken(blockHTML("<" + tag + attrs + ">")))
-			b.WriteString(trimSpace(cell))
+			b.WriteString(phpTrim(cell))
 			b.WriteString(p.addToken(blockHTML("</" + tag + ">")))
 			span = 1
 		}
@@ -251,7 +251,7 @@ func (p *parser) blockTableTokens(s string, t blockTable) string {
 			if strings.Contains(body, "\n\n") {
 				body = "\n\n" + body + "\n\n"
 			} else {
-				body = trimSpace(body)
+				body = phpTrim(body)
 			}
 			b.WriteString(body)
 			b.WriteString(p.addToken(blockHTML("</" + tag + ">")))

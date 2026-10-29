@@ -133,10 +133,10 @@ func readInclude(s string, start, from int) (includeTag, bool) {
 				// no line-ending ]] anywhere after, give up
 				return includeTag{}, false
 			}
-			return includeTag{start: start, end: e + 2, name: trimSpace(s[from:k]), params: s[k:e]}, true
+			return includeTag{start: start, end: e + 2, name: phpTrim(s[from:k]), params: s[k:e]}, true
 		}
 		if strings.HasPrefix(s[k:], "]]") && endsLine(s, k+2) {
-			return includeTag{start: start, end: k + 2, name: trimSpace(s[from:k])}, true
+			return includeTag{start: start, end: k + 2, name: phpTrim(s[from:k])}, true
 		}
 	}
 	return includeTag{}, false
@@ -180,7 +180,7 @@ func substitute(src, params string) string {
 		if !found {
 			continue
 		}
-		name, value = trimSpace(name), trimSpace(value)
+		name, value = phpTrim(name), phpTrim(value)
 		if name == "" || value == "" || !isVariableName(name) {
 			continue
 		}

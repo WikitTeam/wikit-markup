@@ -34,13 +34,13 @@ type blockToken interface {
 	block()
 }
 
-func trimSpace(s string) string {
+func phpTrim(s string) string {
 	return strings.Trim(s, " \t\n\r\x00\x0b")
 }
 
 func paragraphRule(p *parser) {
 	p.src = paragraphLine.ReplaceAllStringFunc(p.src, func(m string) string {
-		text := trimSpace(m)
+		text := phpTrim(m)
 		if text == "" {
 			return ""
 		}

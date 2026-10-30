@@ -48,6 +48,7 @@ var rules = []ruleEntry{
 	{deflistRule, always},
 	{tableRule, always},
 	{blockTableRule, bracketBlock},
+	{listBlockRule, bracketBlock},
 	{brRule, always},
 	{paragraphRule, always},
 	{urlRule, always},

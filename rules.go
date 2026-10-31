@@ -35,6 +35,7 @@ var rules = []ruleEntry{
 	{divGapRule, always},
 	{quoteRule, always},
 	{headingRule, always},
+	{tocRule, pageSyntax},
 	{hrRule, always},
 	{splitLineRule, always},
 	{clearLineRule, always},

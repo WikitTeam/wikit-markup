@@ -8,8 +8,11 @@ package wikitm
 // returns the zero value.
 type Options struct {
 	// Context defaults to a normal page.
-	Context  Context
-	Pages    Pages
+	Context Context
+	Pages   Pages
+	// Messages has the UI strings ("Table of Contents" and so on) in the
+	// site's language.
+	Messages Messages
 	Includes Includes
 	// IncludeDepth caps nested include rounds. 0 = 5 like Wikidot.
 	IncludeDepth int

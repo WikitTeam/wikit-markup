@@ -21,7 +21,8 @@ type parser struct {
 	tokens []token
 	opts   Options
 
-	headings int // headings numbered so far, for their ids
+	headings   int        // headings numbered so far, for their ids
+	tocEntries []tocEntry // the headings that go into a table of contents
 
 	// Options.Collect, keep every branch
 	collect bool

@@ -52,6 +52,7 @@ func headingRule(p *parser) {
 		if m[2] == "" {
 			start.id = "toc" + strconv.Itoa(p.headings)
 			p.headings++
+			p.tocEntries = append(p.tocEntries, tocEntry{level: level, id: start.id, text: m[3]})
 		}
 		return "\n" + p.addToken(start) + m[3] + p.addToken(headingEnd(level)) + "\n\n"
 	})

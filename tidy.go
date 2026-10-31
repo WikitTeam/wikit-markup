@@ -236,6 +236,12 @@ var endScope = map[string]map[string]bool{
 	"tr": {"table": true},
 }
 
+// inline elements inside these die with them
+var keepsInline = map[string]bool{
+	"a": true, "td": true, "th": true,
+	"h1": true, "h2": true, "h3": true, "h4": true, "h5": true, "h6": true,
+}
+
 func (tb *treeBuilder) end(tag string) {
 	i := len(tb.open) - 1
 	for i > 0 && tb.open[i].tag != tag {
@@ -259,13 +265,18 @@ func (tb *treeBuilder) end(tag string) {
 		}
 		return // stray, drop it
 	}
-	// Inline elements inside carry over to the next content.
+	// Inline elements inside carry over to the next content. Not out of a
+	// link, cell or heading though. "[[a]]a **b[[/a]] c**" leaves c plain.
 	if inlineTags[tag] {
 	}
 	var inner []*node
-	for _, n := range tb.open[i+1:] {
-		if inlineTags[n.tag] && !n.noCarry {
+	kept := true
+	for _, n := range tb.open[i:] {
+		if kept && n != tb.open[i] && inlineTags[n.tag] && !n.noCarry {
 			inner = append(inner, n)
+		}
+		if keepsInline[n.tag] {
+			kept = false
 		}
 	}
 	tb.open = tb.open[:i]

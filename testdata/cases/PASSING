@@ -114,6 +114,7 @@ container/id-prefix
 container/nested-div
 container/span-underscore
 container/span
+cross/a-bold
 cross/a-star-anchor
 cross/a-star-js
 cross/a-star-mailto
@@ -160,6 +161,7 @@ cross/dup-plain
 cross/dup-span
 cross/dup-two-divs
 cross/heading-bold
+cross/heading-span
 cross/italic-link
 cross/link-bold-label
 cross/list-bold
@@ -198,6 +200,7 @@ cross/stray-close
 cross/strike-under
 cross/sup-sub
 cross/tab-div
+cross/table-bold
 cross/table-div
 cross/tt-bold
 cross/tt-space

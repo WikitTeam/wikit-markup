@@ -1,0 +1,11 @@
+[[collapsible folded="false"]]
+a
+[[/collapsible]]
+
+[[collapsible folded="yes"]]
+b
+[[/collapsible]]
+
+[[collapsible folded="NO"]]
+c
+[[/collapsible]]

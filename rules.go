@@ -45,6 +45,7 @@ var rules = []ruleEntry{
 	{anchorBlockRule, bracketBlock},
 	{divRule, bracketBlock},
 	{alignRule, bracketBlock},
+	{collapsibleRule, bracketBlock},
 	{listRule, always},
 	{deflistRule, always},
 	{tableRule, always},

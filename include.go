@@ -3,7 +3,7 @@ package wikitm
 import "strings"
 
 // max include depth
-const defaultIncludeDepth = 5
+const defaultIncludeDepth = 10
 
 // Depth alone doesn't stop the blowup above, hence a size cap too.
 // 30 MB, real pages are way under.

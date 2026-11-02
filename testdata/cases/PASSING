@@ -376,6 +376,8 @@ link/fl-anchor-nolabel
 link/fl-anchor-only
 link/fl-anchor-quote
 link/fl-anchor-space-before
+link/fl-anchor-space-mid
+link/fl-anchor-spaces
 link/fl-anchor-two
 link/fl-bracket-label
 link/fl-bracket-name

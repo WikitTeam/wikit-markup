@@ -44,7 +44,7 @@ func (p *parser) tripleLink(target, anchor, label string, hasAnchor, hasLabel bo
 	label = phpTrim(label)
 	fragment := ""
 	if hasAnchor {
-		fragment = "#" + strings.TrimRight(anchor, phpSpaces)
+		fragment = "#" + strings.ReplaceAll(strings.TrimRight(anchor, phpSpaces), " ", "%20")
 	}
 
 	if looksLikeURL(target) {

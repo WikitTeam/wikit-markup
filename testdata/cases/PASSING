@@ -28,6 +28,7 @@ anchor/ab-underscore
 anchor/ab-unquoted
 anchor/ab-upper
 anchor/anchor-block
+anchor/create
 anchor/dummy
 anchor/link
 anchor/no-space
@@ -683,6 +684,7 @@ table/tb-upper
 tidy/bold-open-end
 tidy/div-in-bold
 tidy/div-inside-span
+tidy/empty-anchor-name
 tidy/empty-div-class
 tidy/empty-div
 tidy/empty-heading-star

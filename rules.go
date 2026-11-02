@@ -33,6 +33,7 @@ var rules = []ruleEntry{
 	{joinLinesRule, always},
 	{pageLinkRule, always},
 	{divGapRule, always},
+	{anchorRule, bracketBlock},
 	{quoteRule, always},
 	{headingRule, always},
 	{tocRule, pageSyntax},

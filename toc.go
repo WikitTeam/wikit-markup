@@ -55,3 +55,9 @@ func tocRule(p *parser) {
 
 // space after # is required
 var anchorTag = regexp.MustCompile(`(?i)\[\[# ([-_A-Za-z0-9.%]+?)\]\]`)
+
+func anchorRule(p *parser) {
+	p.replace(anchorTag, func(m []string) string {
+		return p.addToken(literal(`<a name="` + escaper.Replace(m[1]) + `"></a>`))
+	})
+}

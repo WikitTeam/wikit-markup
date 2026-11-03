@@ -23,6 +23,7 @@ type parser struct {
 
 	headings   int        // headings numbered so far, for their ids
 	tocEntries []tocEntry // the headings that go into a table of contents
+	footnotes  []string   // the texts of the footnotes, in order
 
 	// Options.Collect, keep every branch
 	collect bool

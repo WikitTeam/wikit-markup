@@ -32,6 +32,7 @@ var rules = []ruleEntry{
 	{commentRule, always},
 	{joinLinesRule, always},
 	{pageLinkRule, always},
+	{footnoteRule, bracketBlock},
 	{divGapRule, always},
 	{anchorRule, bracketBlock},
 	{quoteRule, always},

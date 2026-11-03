@@ -30,7 +30,7 @@ var collapsiblePattern = &blockPattern{
 // Can go anywhere, eats the spaces after [[/collapsible]]. Nesting and
 // align= are extras, Wikidot has neither.
 func collapsibleRule(p *parser) {
-	p.replaceBlocks(collapsiblePattern, func(m *nestedMatch) string {
+	p.replaceNested(collapsiblePattern, func(m *nestedMatch) string {
 		opts := options(m.head[2])
 		show := opts["show"]
 		if show == "" {

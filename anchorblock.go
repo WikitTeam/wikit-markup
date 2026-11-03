@@ -17,7 +17,7 @@ var anchorBlockPattern = &blockPattern{
 // Unknown scheme = page name, "javascript:alert(1)" ends up as
 // "javascript:alert-1". javascript:; is allowed.
 func anchorBlockRule(p *parser) {
-	p.replaceBlocks(anchorBlockPattern, func(m *nestedMatch) string {
+	p.replaceNested(anchorBlockPattern, func(m *nestedMatch) string {
 		attrs := parseAttrs(m.head[2])
 		href := ""
 		for _, kv := range attrPairs(m.head[2]) {

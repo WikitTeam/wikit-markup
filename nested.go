@@ -103,8 +103,9 @@ func nextCandidate(s string, i int) int {
 	return i + k
 }
 
-// replaceBlocks replaces nested blocks with fn
-func (p *parser) replaceBlocks(pat *blockPattern, fn func(m *nestedMatch) string) {
+// replaceNested runs until nothing changes. Outer blocks first, the inner
+// ones get picked up next pass. fn can return the match unchanged to skip.
+func (p *parser) replaceNested(pat *blockPattern, fn func(m *nestedMatch) string) {
 	// every pass eats at least one start tag, the cap is just in case
 	for pass := 0; pass < 10000; pass++ {
 		s := p.src

@@ -36,7 +36,7 @@ var divPattern = &blockPattern{
 // to the tags and get no <p>. Middle ones still do, "a⏎⏎b⏎⏎c" is
 // a, <p>b</p>, c.
 func divRule(p *parser) {
-	p.replaceBlocks(divPattern, func(m *nestedMatch) string {
+	p.replaceNested(divPattern, func(m *nestedMatch) string {
 		open := p.addToken(blockStart("<div" + attrString(parseAttrs(m.head[3])) + ">"))
 		close := p.addToken(blockEnd("</div>"))
 		if m.head[2] == "_" {
@@ -67,7 +67,7 @@ var alignNames = map[string]string{"=": "center", "<": "left", ">": "right", "==
 
 // [[=]] [[<]] [[>]] [[==]]
 func alignRule(p *parser) {
-	p.replaceBlocks(alignPattern, func(m *nestedMatch) string {
+	p.replaceNested(alignPattern, func(m *nestedMatch) string {
 		// text right before stays in its <p>, Tidy closes it ("x⏎[[=]]" -> <p>x<br></p>)
 		open := p.addToken(blockHTML(`<div style="text-align: ` + alignNames[m.head[1]] + `;">`))
 		close := p.addToken(blockEnd("</div>"))

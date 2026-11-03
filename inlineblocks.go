@@ -13,7 +13,7 @@ var spanPattern = &blockPattern{
 // Body stays in the source, blank lines and all. [[span_]] trims newlines
 // at the edges, and a line starting with it gets no <p> (same as [[a_]]).
 func spanRule(p *parser) {
-	p.replaceBlocks(spanPattern, func(m *nestedMatch) string {
+	p.replaceNested(spanPattern, func(m *nestedMatch) string {
 		open := "<span" + attrString(parseAttrs(m.head[2])) + ">"
 		if m.head[1] == "_" {
 			return p.addToken(blockHTML(open)) + strings.Trim(m.body, "\n") + p.addToken(literal("</span>"))
@@ -32,7 +32,7 @@ var (
 )
 
 func sizeRule(p *parser) {
-	p.replaceBlocks(sizePattern, func(m *nestedMatch) string {
+	p.replaceNested(sizePattern, func(m *nestedMatch) string {
 		size := strings.TrimSpace(m.head[1])
 		if !fontSize.MatchString(size) {
 			// leave it (and everything inside), next pass skips it too

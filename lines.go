@@ -38,7 +38,7 @@ func (headingEnd) block() {}
 var (
 	// "+*" = not in the TOC
 	heading       = regexp.MustCompile(`(?m)^(\+{1,6})(\*?) (.*)`)
-	hrLine        = regexp.MustCompile(`(?m)^-{3,}$`)
+	hrLine        = regexp.MustCompile(`(?m)^-{4,}$`)
 	separator     = regexp.MustCompile(`(?m)^={4,}$`)
 	clearLine     = regexp.MustCompile(`(?m)^~{4,}(>|<)?$`)
 	lineBreakMark = regexp.MustCompile(` _\n`)
@@ -58,6 +58,7 @@ func headingRule(p *parser) {
 	})
 }
 
+// 4+ dashes. The docs say 3, they're wrong
 func hrRule(p *parser) {
 	p.replace(hrLine, func([]string) string {
 		return "\n" + p.addToken(blockHTML("<hr />\n")) + "\n\n"

@@ -582,6 +582,7 @@ paragraph/clear-right
 paragraph/clear
 paragraph/empty-element-line
 paragraph/empty-span-line
+paragraph/hr-3
 paragraph/hr-4
 paragraph/lines
 paragraph/newlines

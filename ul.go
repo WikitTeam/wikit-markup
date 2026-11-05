@@ -52,18 +52,18 @@ func innermostListBlock(s string) (start, end tagLoc, ok bool) {
 			open = append(open, t)
 			continue
 		}
-		start := open[len(open)-1:]
-		if len(start) == 0 || start[0].name != t.name {
+		if len(open) == 0 || open[len(open)-1].name != t.name {
 			continue
 		}
+		start := open[len(open)-1]
 		// one whitespace char, or all of it for [[ul_]]
 		for t.end < len(s) && isSpace(s[t.end]) {
 			t.end++
-			if !start[0].underscore {
+			if !start.underscore {
 				break
 			}
 		}
-		return start[0], t, true
+		return start, t, true
 	}
 	return tagLoc{}, tagLoc{}, false
 }

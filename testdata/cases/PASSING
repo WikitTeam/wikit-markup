@@ -234,6 +234,9 @@ cross/table-div
 cross/tt-bold
 cross/tt-space
 cross/url-bold
+footnote/block-title
+footnote/f-block-empty-title
+footnote/f-block-no-notes
 footnote/f-upper
 format/across-blank
 format/block-b

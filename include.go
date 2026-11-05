@@ -6,8 +6,8 @@ import "strings"
 const defaultIncludeDepth = 10
 
 // Depth alone doesn't stop the blowup above, hence a size cap too.
-// 30 MB, real pages are way under.
-const defaultIncludeLimit = 30 << 20
+// 8 MB, real pages are way under.
+const defaultIncludeLimit = 8 << 20
 
 // includeRule pastes the source of each [[include page var=value | ...]]
 // in place. Runs first, the rest of the rules never know it was included.

@@ -19,7 +19,7 @@ type Options struct {
 	IncludeDepth int
 	// IncludeLimit caps how big (bytes) the source can get from includes.
 	// The include that would go over, and all after it, stay as text.
-	// 0 = 30 MB.
+	// 0 = 8 MB.
 	IncludeLimit int
 }
 

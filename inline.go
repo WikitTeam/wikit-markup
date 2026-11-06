@@ -34,7 +34,8 @@ var (
 		`<span style="text-decoration: line-through;">`, "</span>")
 	superscriptRule = wrapRule(markupPattern("^^"), "<sup>", "</sup>")
 	subscriptRule   = wrapRule(markupPattern(",,"), "<sub>", "</sub>")
-	monoRule        = wrapRule(regexp.MustCompile(`\{\{(.*?)\}\}`), "<tt>", "</tt>")
+	// extra braces go inside, "{{{a}}}" is <tt>{a}</tt>
+	monoRule = wrapRule(regexp.MustCompile(`\{\{(\{*.*?\}*)\}\}`), "<tt>", "</tt>")
 )
 
 var (

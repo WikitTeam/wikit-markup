@@ -10,6 +10,7 @@ anchor/ab-anchor
 anchor/ab-basic
 anchor/ab-blank
 anchor/ab-data
+anchor/ab-div-inside
 anchor/ab-entity-href
 anchor/ab-in-text
 anchor/ab-js-semicolon

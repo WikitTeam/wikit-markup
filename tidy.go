@@ -141,11 +141,43 @@ func (tb *treeBuilder) start(t html.Token) {
 		default:
 			tb.cutPara, tb.cutBy = para, n
 		}
+	} else {
+		tb.endInline()
 	}
 	tb.appendChild(n)
 	if !voidTags[t.Data] && t.Type != html.SelfClosingTagToken {
 		tb.open = append(tb.open, n)
 	}
+	if t.Data == "div" {
+		// Pending inlines get reopened right away at a div start. If a
+		// paragraph follows, endInline closes them again and a link ends up
+		// empty. "[[a]]⏎[[div]]⏎x⏎[[/div]]⏎[[/a]]" gives <div><a></a><p>x</p></div>.
+		tb.reopen()
+	}
+}
+
+// endInline closes inline elements left open outside a paragraph when a
+// block starts. They come back before the next content. Except an <a>
+// and anything inside it, those are gone.
+func (tb *treeBuilder) endInline() {
+	i := len(tb.open)
+	for i > 1 && inlineTags[tb.open[i-1].tag] {
+		i--
+	}
+	if i == len(tb.open) {
+		return
+	}
+	var inner []*node
+	for _, n := range tb.open[i:] {
+		if n.tag == "a" {
+			break
+		}
+		if !n.noCarry {
+			inner = append(inner, n)
+		}
+	}
+	tb.open = tb.open[:i]
+	tb.pending = append(inner, tb.pending...)
 }
 
 func (tb *treeBuilder) openParagraph() *node {

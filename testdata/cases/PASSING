@@ -174,10 +174,13 @@ cross/dup-bold
 cross/dup-div-first
 cross/dup-inline-start
 cross/dup-inner-em
+cross/dup-inner-span
+cross/dup-inner-span2
 cross/dup-inner-strong
 cross/dup-nested-div
 cross/dup-para-div
 cross/dup-plain
+cross/dup-span-inner-span
 cross/dup-span
 cross/dup-two-divs
 cross/heading-bold
@@ -214,9 +217,11 @@ cross/raw-space-edge
 cross/raw-space-in-span
 cross/raw-space
 cross/raw-spaces
+cross/size-alink
 cross/size-block
 cross/size-bold
 cross/size-coll
+cross/size-color
 cross/size-div-text
 cross/size-line-break
 cross/size-lines

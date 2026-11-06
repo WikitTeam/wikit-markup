@@ -268,6 +268,13 @@ func (tb *treeBuilder) end(tag string) {
 	// Inline elements inside carry over to the next content. Not out of a
 	// link, cell or heading though. "[[a]]a **b[[/a]] c**" leaves c plain.
 	if inlineTags[tag] {
+		// "[[span]]a [[span]]b[[/span]]⏎⏎c[[/span]]" doesn't reopen the
+		// outer span around c
+		for _, n := range tb.open[1:i] {
+			if n.tag == tag {
+				n.noCarry = true
+			}
+		}
 	}
 	var inner []*node
 	kept := true

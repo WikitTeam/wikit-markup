@@ -23,7 +23,10 @@ func TestHTML(t *testing.T) {
 		{"random tabview id", `<div id="wiki-tabview-27fd0caa4659a85a5bbcaf5ef236520b"></div><script>new TabView('wiki-tabview-27fd0caa4659a85a5bbcaf5ef236520b')</script>`, `<div id="wiki-tabview-X"></div>
 <script>new TabView('wiki-tabview-X')</script>`},
 		{"upper case tags", "<P CLASS=a>x</P>", `<p class="a">x</p>`},
+		{"front end handlers dropped", `<a class="footnoteref" onclick="WIKIDOT.page.utils.scrollToReference('footnote-1')">1</a>`, `<a class="footnoteref">1</a>`},
 		{"wikitm's marks dropped", `<a data-wikitm="tab" href="javascript:;">x</a>`, `<a href="javascript:;">x</a>`},
+		{"other scripts kept", `<a onclick="X.page.utils.scrollToReference('a')">x</a>`, `<a onclick="X.page.utils.scrollToReference(&#39;a&#39;)">x</a>`},
+		{"other handlers kept", `<a onclick="WIKIDOT.page.listeners.userInfo(1); return false;">u</a>`, `<a onclick="WIKIDOT.page.listeners.userInfo(1); return false;">u</a>`},
 		{"new window is target", `<a href="x" onclick="window.open(this.href, '_blank'); return false;">x</a>`, `<a href="x" target="_blank">x</a>`},
 	}
 	for _, tt := range tests {

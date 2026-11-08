@@ -154,11 +154,24 @@ func newline(b *strings.Builder) {
 	}
 }
 
+// onclick handlers from Wikidot's page script, minus the "WIKIDOT." part.
+// We leave these to the front end. Dropped before diffing.
+var frontEndCalls = []string{
+	"page.utils.scrollToReference(",
+	"page.listeners.foldToc(",
+	"page.listeners.unfoldToc(",
+}
+
+func isFrontEndCall(val string) bool {
+	rest, ok := strings.CutPrefix(val, "WIKIDOT.")
+	return ok && slices.ContainsFunc(frontEndCalls, func(c string) bool { return strings.HasPrefix(rest, c) })
+}
+
 // == target="_blank"
 const newWindowCall = "window.open(this.href, '_blank'); return false;"
 
-// frontEndAttrs evens out the script hooks: drops our data-wikitm and
-// turns newWindowCall into target="_blank".
+// frontEndAttrs evens out the script hooks. Drops frontEndCalls and our
+// data-wikitm, turns newWindowCall into target="_blank".
 func frontEndAttrs(attrs []html.Attribute) []html.Attribute {
 	var out []html.Attribute
 	newWindow := false
@@ -166,9 +179,14 @@ func frontEndAttrs(attrs []html.Attribute) []html.Attribute {
 		if strings.HasPrefix(a.Key, "data-wikitm") {
 			continue
 		}
-		if a.Key == "onclick" && strings.TrimSpace(a.Val) == newWindowCall {
-			newWindow = true
-			continue
+		if a.Key == "onclick" {
+			if strings.TrimSpace(a.Val) == newWindowCall {
+				newWindow = true
+				continue
+			}
+			if isFrontEndCall(a.Val) {
+				continue
+			}
 		}
 		out = append(out, a)
 	}

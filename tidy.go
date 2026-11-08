@@ -51,6 +51,7 @@ var rawContent = map[string]bool{
 func tidy(s string) string {
 	root := buildTree(s)
 	fixLists(root)
+	flattenMarked(root)
 	clean(root)
 	var b strings.Builder
 	for _, c := range root.children {
@@ -118,7 +119,7 @@ func (tb *treeBuilder) text(s string) {
 }
 
 func (tb *treeBuilder) start(t html.Token) {
-	if t.Data == "a" && tb.isOpen("a") {
+	if t.Data == "a" && tb.isOpen("a") && !tb.inMarked() {
 		// no nested links. Close the open one, unless we're inside
 		// something that becomes plain text anyway
 		tb.end("a")

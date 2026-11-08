@@ -40,7 +40,8 @@ func tocRule(p *parser) {
 			`<div class="title">` + escaper.Replace(p.msg("table-of-contents")) + `</div><div id="toc-list">`
 		out := p.addToken(blockHTML(open))
 		for _, e := range p.tocEntries {
-			out += p.addToken(blockHTML("\n" + `<div style="margin-left: ` + strconv.Itoa(e.level) + `em;"><a href="#` + e.id + `">`))
+			// marked, flattenMarked turns the entry back into plain text
+			out += p.addToken(blockHTML("\n" + `<div style="margin-left: ` + strconv.Itoa(e.level) + `em;"><a href="#` + e.id + `" ` + plainTextMark + `="">`))
 			out += e.text
 			out += p.addToken(blockHTML("</a></div>"))
 		}

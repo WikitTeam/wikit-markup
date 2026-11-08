@@ -89,8 +89,12 @@ func (p *parser) includeSources(tags []includeTag) map[string]string {
 		return nil
 	}
 	var names []string
+	seen := make(map[string]bool)
 	for _, t := range tags {
-		names = append(names, t.name)
+		if !seen[t.name] {
+			seen[t.name] = true
+			names = append(names, t.name)
+		}
 	}
 	return p.opts.Includes.IncludeSources(names)
 }

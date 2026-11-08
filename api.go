@@ -6,7 +6,8 @@ type Context int
 const (
 	// PageContext is a normal page, everything works.
 	PageContext Context = iota
-	// MessageContext is a forum post. [[include]] stays as plain text.
+	// MessageContext is a forum post. [[include]], [[module]] and [[toc]]
+	// stay as plain text.
 	MessageContext
 	// InlineContext is for short bits like a user profile. No [[...]] blocks,
 	// just formatting, lists and links.
@@ -57,7 +58,7 @@ func (o Options) run(source string, collect bool) Result {
 		r.run(p)
 	}
 	return Result{
-		HTML:       fillSpaces(tidy(p.render())),
+		HTML:       p.fillDeferred(fillSpaces(tidy(p.render()))),
 		Includes:   unique(p.included),
 		Links:      unique(p.linkedPages),
 		Code:       p.codeBlocks,

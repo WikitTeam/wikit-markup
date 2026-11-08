@@ -32,6 +32,9 @@ type parser struct {
 	codeBlocks []CodeBlock
 	htmlBlocks []string
 
+	// HTML that skips Tidy (module output etc.), a deferMark stands in for it
+	deferred []string
+
 	// so we ask the host once, answer cached in pageTitles
 	linkedPages []string
 	pageTitles  map[string]string

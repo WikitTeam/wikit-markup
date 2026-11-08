@@ -9,6 +9,7 @@ package wikitm
 type Options struct {
 	// Context defaults to a normal page.
 	Context Context
+	Modules Modules
 	Pages   Pages
 	// Messages has the UI strings ("Table of Contents" and so on) in the
 	// site's language.
@@ -47,4 +48,17 @@ type Includes interface {
 	// IncludeError is the markup shown instead of an include that failed,
 	// like a "page doesn't exist" box. Gets parsed with the rest of the page.
 	IncludeError(name string) string
+}
+
+// Modules renders [[module]] blocks. We only find the blocks, which
+// modules exist and what they do is up to the host.
+type Modules interface {
+	// RenderModule gets the key="value" params and the body (if the module
+	// takes one). The HTML goes into the page untouched, after everything
+	// else ran.
+	RenderModule(name string, params map[string]string, body string) string
+	// does the module have a body closed by [[/module]]
+	ModuleHasBody(name string) bool
+	// inline modules stay inside the surrounding paragraph
+	ModuleIsInline(name string) bool
 }

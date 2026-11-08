@@ -1,0 +1,3 @@
+[[module ListPages category="news" limit="5"]]
+* %%title_linked%%
+[[/module]]

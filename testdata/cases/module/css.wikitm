@@ -1,0 +1,3 @@
+[[module css]]
+.x { color: red; }
+[[/module]]

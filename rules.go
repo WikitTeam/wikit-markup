@@ -29,6 +29,7 @@ var rules = []ruleEntry{
 	{rawEntitiesRule, always},
 	{rawRule, always},
 	{backquoteRawRule, always},
+	{moduleRule, pageSyntax},
 	{commentRule, always},
 	{joinLinesRule, always},
 	{pageLinkRule, always},
@@ -72,9 +73,9 @@ var rules = []ruleEntry{
 }
 
 // Source text that already contains our marker chars. tokenMark gets escaped,
-// spaceMark just becomes U+FFFD.
+// deferMark and spaceMark just become U+FFFD.
 func escapeMarkersRule(p *parser) {
-	if !strings.ContainsRune(p.src, tokenMark) && !strings.ContainsRune(p.src, spaceMark) {
+	if !strings.ContainsRune(p.src, tokenMark) && !strings.ContainsRune(p.src, deferMark) && !strings.ContainsRune(p.src, spaceMark) {
 		return
 	}
 	var b strings.Builder
@@ -82,7 +83,7 @@ func escapeMarkersRule(p *parser) {
 		switch r {
 		case tokenMark:
 			b.WriteString(p.addToken(literal(string(tokenMark))))
-		case spaceMark:
+		case deferMark, spaceMark:
 			b.WriteRune('�')
 		default:
 			b.WriteRune(r)

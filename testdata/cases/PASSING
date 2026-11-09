@@ -240,6 +240,12 @@ cross/table-div
 cross/tt-bold
 cross/tt-space
 cross/url-bold
+embed/embed-bad
+embed/embed-in-raw
+embed/html-in-code
+embed/html-in-comment
+embed/html-in-raw
+embed/iframe-in-raw
 footnote/block-title
 footnote/f-block-empty-title
 footnote/f-block-no-notes

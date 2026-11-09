@@ -120,7 +120,7 @@ func moduleRule(p *parser) {
 			if bodyEnd, tagEnd, ok := p.moduleBodyEnd(s, end); ok {
 				// [[html]] alreadu ran, give the host the raw source back
 				// (on Wikidot there'd be no body at all here)
-				body = strings.TrimSpace(s[end:bodyEnd])
+				body = p.restoreHTMLSources(strings.TrimSpace(s[end:bodyEnd]))
 				end = tagEnd
 			}
 		}

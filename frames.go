@@ -1,0 +1,151 @@
+package wikitm
+
+import (
+	"crypto/md5"
+	"fmt"
+	"regexp"
+	"strings"
+
+	"golang.org/x/net/html"
+)
+
+// [[html]], [[embed]], [[iframe]]. Not what Wikidot does, theirs let a frame
+// navigate the page without a click.
+
+// goes in after Tidy
+type deferredBlock string
+
+func (d deferredBlock) html(p *parser) string { return p.deferRaw(string(d)) }
+func (deferredBlock) block()                  {}
+
+// No allow-top-navigation on purpose, only after a click.
+const frameSandbox = "allow-scripts allow-top-navigation-by-user-activation allow-popups allow-modals"
+
+// start tag at line start, end tag followed by whitespace or EOF
+var htmlBlock = regexp.MustCompile(`(?ims)^\[\[html(\s[^\]]*)?\]\](.*?)\[\[/html\]\](\s|$)`)
+
+// htmlRule puts [[html]] into its own sandboxed iframe via srcdoc. No
+// allow-same-origin there, it can't touch the site. external="true" loads
+// it from the file domain instead.
+//
+// Has to run right after [[code]] to get the raw text. A [[code]] inside is
+// a placeholder by then, Wikidot prints that as a number between two U+FFFD
+// and we copy it.
+func htmlRule(p *parser) {
+	n := 0
+	p.src = htmlBlock.ReplaceAllStringFunc(p.src, func(m string) string {
+		sub := htmlBlock.FindStringSubmatch(m)
+		params, after := parseModuleParams(sub[1]), sub[3]
+		contents := strings.TrimPrefix(strings.TrimSuffix(sub[2], "\n"), "\n")
+		contents = strings.ReplaceAll(contents, string(tokenMark), "�")
+		// the frame reports its height under this id, needs to be stable
+		// across renders
+		id := "wikitm-html-" + fmt.Sprintf("%x", md5.Sum([]byte(fmt.Sprint(n, contents))))[:16]
+		n++
+
+		var b strings.Builder
+		b.WriteString(`<iframe id="` + id + `"`)
+		if strings.EqualFold(params["external"], "true") {
+			hash := fmt.Sprintf("%x", md5.Sum([]byte(contents)))
+			src := "//" + p.opts.Page.MediaDomain + "/local--html/" + p.opts.Page.FullName + "/" + hash + "-" + id
+			b.WriteString(` src="` + escaper.Replace(src) + `" sandbox="` + frameSandbox + ` allow-same-origin"`)
+		} else {
+			injected := ""
+			if p.opts.HTML != nil {
+				injected = p.opts.HTML.InjectedCode(id)
+			}
+			b.WriteString(` srcdoc="` + escaper.Replace(injected+contents) + `"`)
+		}
+		b.WriteString(` allow="fullscreen" allowfullscreen="allowfullscreen" style="width: 100%; height: 0"` +
+			` class="html-block-iframe" frameborder="0" allowtransparency="true"></iframe>`)
+		ph := p.addToken(recordedBlock{deferredBlock(b.String()), func(p *parser) {
+			p.htmlBlocks = append(p.htmlBlocks, contents)
+		}})
+		if p.htmlSources == nil {
+			p.htmlSources = map[string]string{}
+		}
+		p.htmlSources[ph] = strings.TrimSuffix(m, after)
+		return "\n\n" + ph + "\n\n" + after
+	})
+}
+
+func (p *parser) restoreHTMLSources(s string) string {
+	if len(p.htmlSources) == 0 || !strings.ContainsRune(s, tokenMark) {
+		return s
+	}
+	for ph, src := range p.htmlSources {
+		s = strings.ReplaceAll(s, ph, src)
+	}
+	return s
+}
+
+var embedBlock = regexp.MustCompile(`(?is)\[\[embed(?:audio|video)?\]\](.*?)\[\[/embed(?:audio|video)?\]\]`)
+
+// singleIframe: one <iframe>, end tag optional, only whitespace around.
+func singleIframe(code string) (src string, attrs []attr, ok bool) {
+	z := html.NewTokenizer(strings.NewReader(code))
+	seenStart, seenEnd := false, false
+	var raw strings.Builder
+	for {
+		tt := z.Next()
+		switch {
+		case tt == html.ErrorToken:
+			return src, parseAttrs(raw.String()), seenStart
+		case tt == html.TextToken:
+			if strings.TrimSpace(string(z.Text())) != "" {
+				return "", nil, false
+			}
+		case (tt == html.StartTagToken || tt == html.SelfClosingTagToken) && !seenStart:
+			t := z.Token()
+			if t.Data != "iframe" {
+				return "", nil, false
+			}
+			seenStart = true
+			for _, a := range t.Attr {
+				if a.Key == "src" {
+					src = a.Val
+					continue
+				}
+				raw.WriteString(" " + a.Key + `="` + strings.ReplaceAll(a.Val, `"`, `\"`) + `"`)
+			}
+		case tt == html.EndTagToken && seenStart && !seenEnd:
+			if z.Token().Data != "iframe" {
+				return "", nil, false
+			}
+			seenEnd = true
+		default:
+			return "", nil, false
+		}
+	}
+}
+
+// this frame runs as part of the page, plain web URLs only
+func embeddable(src string) bool {
+	s := strings.ToLower(strings.TrimSpace(src))
+	for _, prefix := range []string{"https://", "http://", "//"} {
+		if strings.HasPrefix(s, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
+var iframeBlock = regexp.MustCompile(`(?i)\[\[iframe\s+(\S+)([^\]]*)\]\]`)
+
+func frame(src string, attrs []attr) string {
+	return `<iframe src="` + escaper.Replace(src) + `" sandbox="` + frameSandbox + ` allow-same-origin"` +
+		` allowfullscreen="" crossorigin=""` + attrString(attrs) + `></iframe>`
+}
+
+func safeHref(url string) bool {
+	lower := strings.ToLower(strings.TrimSpace(url))
+	switch {
+	case strings.HasPrefix(url, ":"):
+		return false
+	case lower == "javascript:;":
+		return true
+	case strings.HasPrefix(lower, "javascript:"):
+		return false
+	}
+	return true
+}

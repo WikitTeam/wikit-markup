@@ -9,8 +9,11 @@ package wikitm
 type Options struct {
 	// Context defaults to a normal page.
 	Context Context
+	Page    Page
 	Modules Modules
-	Pages   Pages
+	// HTML injects extra code into [[html]] frames.
+	HTML  HTMLBlocks
+	Pages Pages
 	// Messages has the UI strings ("Table of Contents" and so on) in the
 	// site's language.
 	Messages Messages
@@ -22,6 +25,25 @@ type Options struct {
 	// The include that would go over, and all after it, stay as text.
 	// 0 = 8 MB.
 	IncludeLimit int
+}
+
+// Page is the page being rendered.
+type Page struct {
+	// "category:name", or just "name" in _default
+	FullName string
+	// MediaDomain serves the page's files, e.g. the documents behind
+	// [[html external="true"]]. Empty means same host, plain /local--html/... paths.
+	MediaDomain string
+	// false for a page that isn't saved yet, [[iftags]] shows nothing then
+	Exists bool
+	Tags   []string
+}
+
+// HTMLBlocks lets the host add its own code to [[html]] frames.
+type HTMLBlocks interface {
+	// InjectedCode goes in front of the frame's content, e.g. a script
+	// that resizes the frame.
+	InjectedCode(id string) string
 }
 
 // Pages does page name normalization and existence checks for links.

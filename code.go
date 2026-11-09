@@ -76,7 +76,7 @@ func codeBodyEnd(s string, from int) (bodyEnd, tagEnd int, ok bool) {
 	}
 	start, end := from+loc[0], from+loc[1]
 	switch {
-	case loc[2] >= 0 && (end == len(s) || isSpace(s[end])):
+	case loc[2] >= 0 && (end == len(s) || isPHPSpace(s[end])):
 		return start, end, true
 	case loc[2] < 0 && (start == 0 || s[start-1] == '\n'):
 		// nested block, but only if we can still close after it
@@ -92,7 +92,7 @@ func codeBodyEnd(s string, from int) (bodyEnd, tagEnd int, ok bool) {
 
 func trimCode(body string) string {
 	body = strings.TrimRight(body, phpSpaces)
-	first := strings.IndexFunc(body, func(r rune) bool { return r > 0x7f || !isSpace(byte(r)) })
+	first := strings.IndexFunc(body, func(r rune) bool { return r > 0x7f || !isPHPSpace(byte(r)) })
 	if first < 0 {
 		return ""
 	}

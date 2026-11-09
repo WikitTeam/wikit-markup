@@ -57,7 +57,7 @@ func innermostListBlock(s string) (start, end tagLoc, ok bool) {
 		}
 		start := open[len(open)-1]
 		// one whitespace char, or all of it for [[ul_]]
-		for t.end < len(s) && isSpace(s[t.end]) {
+		for t.end < len(s) && isPHPSpace(s[t.end]) {
 			t.end++
 			if !start.underscore {
 				break

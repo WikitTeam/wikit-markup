@@ -230,7 +230,7 @@ func parseBlockCell(s string, i int) (blockCell, int, bool) {
 }
 
 func skipSpace(s string, i int) int {
-	for i < len(s) && isSpace(s[i]) {
+	for i < len(s) && isPHPSpace(s[i]) {
 		i++
 	}
 	return i

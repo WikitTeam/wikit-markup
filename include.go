@@ -131,7 +131,7 @@ func findIncludes(s string) []includeTag {
 func readInclude(s string, start, from int) (includeTag, bool) {
 	for n := from; n < len(s) && isIncludeNameByte(s[n]); n++ {
 		k := n + 1
-		if k < len(s) && isSpace(s[k]) {
+		if k < len(s) && isPHPSpace(s[k]) {
 			e := closeAtLineEnd(s, k+1)
 			if e < 0 {
 				// no line-ending ]] anywhere after, give up
@@ -167,11 +167,11 @@ func endsLine(s string, i int) bool {
 
 func isIncludeNameByte(c byte) bool {
 	return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' || '0' <= c && c <= '9' ||
-		c == '-' || c == ':' || isSpace(c)
+		c == '-' || c == ':' || isPHPSpace(c)
 }
 
 // PHP's \s without /u
-func isSpace(c byte) bool {
+func isPHPSpace(c byte) bool {
 	return c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r'
 }
 

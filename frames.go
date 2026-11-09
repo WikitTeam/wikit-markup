@@ -54,7 +54,7 @@ func htmlRule(p *parser) {
 			if p.opts.HTML != nil {
 				injected = p.opts.HTML.InjectedCode(id)
 			}
-			b.WriteString(` srcdoc="` + escaper.Replace(injected+contents) + `"`)
+			b.WriteString(` srcdoc="` + escaper.Replace(injected+contents) + `" sandbox="` + frameSandbox + `"`)
 		}
 		b.WriteString(` allow="fullscreen" allowfullscreen="allowfullscreen" style="width: 100%; height: 0"` +
 			` class="html-block-iframe" frameborder="0" allowtransparency="true"></iframe>`)

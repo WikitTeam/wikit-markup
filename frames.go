@@ -81,6 +81,19 @@ func (p *parser) restoreHTMLSources(s string) string {
 
 var embedBlock = regexp.MustCompile(`(?is)\[\[embed(?:audio|video)?\]\](.*?)\[\[/embed(?:audio|video)?\]\]`)
 
+// embedRule takes an [[embed]] with exactly one <iframe> in it and puts the
+// frame straight in the page (themes size these with CSS). http(s) or //
+// only, anything else stays text.
+func embedRule(p *parser) {
+	p.src = embedBlock.ReplaceAllStringFunc(p.src, func(m string) string {
+		src, attrs, ok := singleIframe(embedBlock.FindStringSubmatch(m)[1])
+		if !ok || !embeddable(src) {
+			return m
+		}
+		return "\n\n" + p.addToken(deferredBlock(frame(src, attrs))) + "\n\n"
+	})
+}
+
 // singleIframe: one <iframe>, end tag optional, only whitespace around.
 func singleIframe(code string) (src string, attrs []attr, ok bool) {
 	z := html.NewTokenizer(strings.NewReader(code))
@@ -131,6 +144,17 @@ func embeddable(src string) bool {
 }
 
 var iframeBlock = regexp.MustCompile(`(?i)\[\[iframe\s+(\S+)([^\]]*)\]\]`)
+
+// [[iframe url attrs]]. URL checked like a link's (no javascript:/data:)
+func iframeRule(p *parser) {
+	p.src = iframeBlock.ReplaceAllStringFunc(p.src, func(m string) string {
+		sub := iframeBlock.FindStringSubmatch(m)
+		if !safeHref(sub[1]) {
+			return m
+		}
+		return "\n\n" + p.addToken(deferredBlock(frame(sub[1], parseAttrs(sub[2])))) + "\n\n"
+	})
+}
 
 func frame(src string, attrs []attr) string {
 	return `<iframe src="` + escaper.Replace(src) + `" sandbox="` + frameSandbox + ` allow-same-origin"` +

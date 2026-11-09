@@ -241,11 +241,17 @@ cross/tt-bold
 cross/tt-space
 cross/url-bold
 embed/embed-bad
+embed/embed-in-div
 embed/embed-in-raw
+embed/embed
+embed/html-bold-inside
 embed/html-in-code
 embed/html-in-comment
+embed/html-in-div
 embed/html-in-raw
+embed/html
 embed/iframe-in-raw
+embed/iframe
 footnote/block-title
 footnote/f-block-empty-title
 footnote/f-block-no-notes

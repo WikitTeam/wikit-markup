@@ -39,6 +39,7 @@ var rules = []ruleEntry{
 	{footnoteBlockRule, bracketBlock},
 	{divGapRule, always},
 	{anchorRule, bracketBlock},
+	{userRule, bracketBlock},
 	{quoteRule, always},
 	{headingRule, always},
 	{tocRule, pageSyntax},

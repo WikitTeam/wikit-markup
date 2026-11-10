@@ -14,6 +14,7 @@ type Options struct {
 	// HTML injects extra code into [[html]] frames.
 	HTML  HTMLBlocks
 	Pages Pages
+	Users Users
 	// Messages has the UI strings ("Table of Contents" and so on) in the
 	// site's language.
 	Messages Messages

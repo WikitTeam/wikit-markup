@@ -115,6 +115,13 @@ func moduleRule(p *parser) {
 			continue
 		}
 		end := i + n
+		if !p.moduleIsInline(name) {
+			// eat the rest of the line if it's blank
+			rest := strings.TrimLeft(s[end:], " ")
+			if strings.HasPrefix(rest, "\n") {
+				end = len(s) - len(rest) + 1
+			}
+		}
 		body := ""
 		if p.moduleHasBody(name) {
 			if bodyEnd, tagEnd, ok := p.moduleBodyEnd(s, end); ok {

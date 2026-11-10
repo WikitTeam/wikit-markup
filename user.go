@@ -17,7 +17,7 @@ var userTag = regexp.MustCompile(`(?i)\[\[(\*)?user ([^\]]+)\]\]`)
 // no host, just the name
 func userRule(p *parser) {
 	p.replace(userTag, func(m []string) string {
-		name:=strings.TrimSpace(m[2])
+		name := strings.TrimSpace(m[2])
 		if p.opts.Users == nil {
 			return p.addToken(plainText(name))
 		}

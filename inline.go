@@ -41,7 +41,7 @@ var (
 var (
 	// "rgba(0, 0, 0, 0.5)" doesn't work, the dot isn't allowed
 	colorPattern = regexp.MustCompile(`##([-a-zA-Z0-9#(), ]+)\|(.+?)##`)
-	hexColor     = regexp.MustCompile(`^[0-9a-f]+$`)
+	hexColor     = regexp.MustCompile(`^(?:[0-9a-f]{3}|[0-9a-f]{6})$`)
 )
 
 // ##color|text##. 3 or 6 hex digits get a "#" in front.

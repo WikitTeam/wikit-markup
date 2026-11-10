@@ -22,8 +22,7 @@ var footnoteBlockTag = regexp.MustCompile(`\[\[footnoteblock(\s+[^\]]+)?\]\]`)
 
 // footnoteBlockRule puts the footnote texts at the first [[footnoteblock]],
 // or at the end. They go back into the source so they still get parsed.
-// A second [[footnoteblock]] just stays text. title="" hides the title,
-// hide="true" the whole block.
+// A second [[footnoteblock]] just stays text. title="" hides the title.
 func footnoteBlockRule(p *parser) {
 	loc := footnoteBlockTag.FindStringSubmatchIndex(p.src)
 	// no tag. Go before the final newline (PHP's $) or we get a <br /> after
@@ -40,7 +39,7 @@ func footnoteBlockRule(p *parser) {
 	}
 	block := ""
 	opts := options(args)
-	if len(p.footnotes) > 0 && !isOn(opts["hide"]) {
+	if len(p.footnotes) > 0 {
 		title, hasTitle := opts["title"]
 		if !hasTitle {
 			title = p.msg("footnote-block-title")

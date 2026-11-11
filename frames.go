@@ -47,7 +47,12 @@ func htmlRule(p *parser) {
 		b.WriteString(`<iframe id="` + id + `"`)
 		if strings.EqualFold(params["external"], "true") {
 			hash := fmt.Sprintf("%x", md5.Sum([]byte(contents)))
-			src := "//" + p.opts.Page.MediaDomain + "/local--html/" + p.opts.Page.FullName + "/" + hash + "-" + id
+			// no file domain = same host. Can't emit "//" + "" or
+			// local--html becomes the hostname
+			src := "/local--html/" + p.opts.Page.FullName + "/" + hash + "-" + id
+			if p.opts.Page.MediaDomain != "" {
+				src = "//" + p.opts.Page.MediaDomain + src
+			}
 			b.WriteString(` src="` + escaper.Replace(src) + `" sandbox="` + frameSandbox + ` allow-same-origin"`)
 		} else {
 			injected := ""

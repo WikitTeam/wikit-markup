@@ -240,6 +240,13 @@ cross/table-div
 cross/tt-bold
 cross/tt-space
 cross/url-bold
+date/ago
+date/agohover
+date/day
+date/iso
+date/offset
+date/slash
+date/timestamp
 embed/embed-bad
 embed/embed-in-div
 embed/embed-in-raw

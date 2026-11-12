@@ -33,6 +33,7 @@ var rules = []ruleEntry{
 	{commentRule, always},
 	{htmlRule, bracketBlock},
 	{iframeRule, bracketBlock},
+	{dateRule, bracketBlock},
 	{joinLinesRule, always},
 	{pageLinkRule, always},
 	{footnoteRule, bracketBlock},

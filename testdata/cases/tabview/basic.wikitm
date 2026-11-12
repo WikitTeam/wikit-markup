@@ -1,0 +1,8 @@
+[[tabview]]
+[[tab First tab]]
+Content of the first tab.
+[[/tab]]
+[[tab title="Second tab"]]
+Content of the second tab.
+[[/tab]]
+[[/tabview]]

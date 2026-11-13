@@ -718,7 +718,9 @@ table/tb-text-outside-cell
 table/tb-text-outside-row
 table/tb-unclosed-cell
 table/tb-upper
+tabview/basic
 tabview/stray-content
+tabview/tabs
 tidy/bold-open-end
 tidy/div-in-bold
 tidy/div-inside-span

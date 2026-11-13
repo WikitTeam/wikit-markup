@@ -93,7 +93,14 @@ func embedRule(p *parser) {
 	p.src = embedBlock.ReplaceAllStringFunc(p.src, func(m string) string {
 		src, attrs, ok := singleIframe(embedBlock.FindStringSubmatch(m)[1])
 		if !ok || !embeddable(src) {
-			return m
+			// as text, line by line, so the URLs don't become links later
+			lines := strings.Split(m, "\n")
+			for i, line := range lines {
+				if line != "" {
+					lines[i] = p.addToken(plainText(line))
+				}
+			}
+			return strings.Join(lines, "\n")
 		}
 		return "\n\n" + p.addToken(deferredBlock(frame(src, attrs))) + "\n\n"
 	})

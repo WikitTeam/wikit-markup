@@ -10,7 +10,7 @@ import (
 // outer block ends at its own end tag. Go's regexp can't recurse, hence
 // all this.
 
-type blockPattern struct {
+type nestedPattern struct {
 	head      *regexp.Regexp
 	lineStart bool
 	// -1 if no end tag at s[i:]. head = start tag groups, some end tags
@@ -27,12 +27,12 @@ type nestedMatch struct {
 // memoized per position, each position gets looked at once
 type matcher struct {
 	s    string
-	p    *blockPattern
+	p    *nestedPattern
 	full map[int]*nestedMatch // block starting at a position; nil if none
 	body map[string]map[int][2]int
 }
 
-func newMatcher(s string, p *blockPattern) *matcher {
+func newMatcher(s string, p *nestedPattern) *matcher {
 	return &matcher{s: s, p: p, full: map[int]*nestedMatch{}, body: map[string]map[int][2]int{}}
 }
 
@@ -105,7 +105,7 @@ func nextCandidate(s string, i int) int {
 
 // replaceNested runs until nothing changes. Outer blocks first, the inner
 // ones get picked up next pass. fn can return the match unchanged to skip.
-func (p *parser) replaceNested(pat *blockPattern, fn func(m *nestedMatch) string) {
+func (p *parser) replaceNested(pat *nestedPattern, fn func(m *nestedMatch) string) {
 	// every pass eats at least one start tag, the cap is just in case
 	for pass := 0; pass < 10000; pass++ {
 		s := p.src

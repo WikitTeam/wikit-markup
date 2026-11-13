@@ -23,7 +23,7 @@ func divGapRule(p *parser) {
 	p.src = divGap.ReplaceAllString(p.src, "[[/div]][[div")
 }
 
-var divPattern = &blockPattern{
+var divPattern = &nestedPattern{
 	// Start tag must end its line. The newline before it is part of the
 	// match and gets doubled, that's what puts the div in a new paragraph.
 	head: regexp.MustCompile(`(?is)^(\n)?\[\[div(_)?(\s.*?)?\]\] *\n`),
@@ -46,7 +46,7 @@ func divRule(p *parser) {
 	})
 }
 
-var alignPattern = &blockPattern{
+var alignPattern = &nestedPattern{
 	head:      regexp.MustCompile(`^\[\[(=|<|>|==)\]\]\n`),
 	lineStart: true,
 	// [[/=]] for [[=]] etc., alone on its line

@@ -9,7 +9,7 @@ import (
 const deferMark = ''
 
 // Module output skips Tidy on Wikidot, so we park it until after.
-func (p *parser) deferRaw(html string) string {
+func (p *parser) deferHTML(html string) string {
 	id := len(p.deferred)
 	p.deferred = append(p.deferred, html)
 	return string(deferMark) + strconv.Itoa(id) + string(deferMark)

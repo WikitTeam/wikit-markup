@@ -90,7 +90,7 @@ func isTagSpace(c byte) bool {
 // host-rendered, goes in after Tidy
 type moduleOutput struct{ out string }
 
-func (m moduleOutput) html(p *parser) string { return p.deferRaw(m.out) }
+func (m moduleOutput) html(p *parser) string { return p.deferHTML(m.out) }
 
 // block output, the paragraph rule leaves it alone
 type blockModule struct{ moduleOutput }

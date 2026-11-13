@@ -6,7 +6,7 @@ import (
 	"strings"
 )
 
-var anchorBlockPattern = &blockPattern{
+var anchorBlockPattern = &nestedPattern{
 	head: regexp.MustCompile(`(?i)^\[\[a(_)?(\s[^\]]*)?\]\]`),
 	end:  endTag("[[/a]]", ""),
 }

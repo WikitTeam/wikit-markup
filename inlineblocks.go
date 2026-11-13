@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-var spanPattern = &blockPattern{
+var spanPattern = &nestedPattern{
 	head: regexp.MustCompile(`(?i)^\[\[span(_)?(\s[^\]]*)?\]\]`),
 	end:  endTag("[[/span]]", ""),
 }
@@ -23,7 +23,7 @@ func spanRule(p *parser) {
 }
 
 var (
-	sizePattern = &blockPattern{
+	sizePattern = &nestedPattern{
 		head: regexp.MustCompile(`(?is)^\[\[size\s([^\]]+)\]\]`),
 		end:  endTag("[[/size]]", ""),
 	}

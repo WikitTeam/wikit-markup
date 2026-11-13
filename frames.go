@@ -15,7 +15,7 @@ import (
 // goes in after Tidy
 type deferredBlock string
 
-func (d deferredBlock) html(p *parser) string { return p.deferRaw(string(d)) }
+func (d deferredBlock) html(p *parser) string { return p.deferHTML(string(d)) }
 func (deferredBlock) block()                  {}
 
 // No allow-top-navigation on purpose, only after a click.

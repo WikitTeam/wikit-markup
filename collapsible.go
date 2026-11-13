@@ -19,7 +19,7 @@ func options(s string) map[string]string {
 	return opts
 }
 
-var collapsiblePattern = &blockPattern{
+var collapsiblePattern = &nestedPattern{
 	head: regexp.MustCompile(`(?is)^(\n)?\[\[collapsible(\s[^\]]*)?\]\]`),
 	end:  endTag("[[/collapsible]]", " "),
 }

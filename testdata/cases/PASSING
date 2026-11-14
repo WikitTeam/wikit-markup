@@ -7,6 +7,7 @@ anchor/a-new-tab
 anchor/a-underscore
 anchor/ab-anchor-name
 anchor/ab-anchor
+anchor/ab-attrs
 anchor/ab-basic
 anchor/ab-blank
 anchor/ab-data
@@ -55,6 +56,7 @@ attrs/href-on-span
 attrs/id-already-prefixed
 attrs/id-prefix
 attrs/javascript-style
+attrs/many
 attrs/no-space-between
 attrs/single-quotes
 attrs/size-nested
@@ -133,6 +135,7 @@ collapsible/hide-neither
 collapsible/nested
 collapsible/unfolded
 container/attr-filter
+container/bool-attrs
 container/div
 container/id-prefix
 container/nested-div
@@ -566,6 +569,7 @@ list/l-unicode-marker
 list/nested-mixed
 list/no-space
 list/numbers
+list/ol-attrs
 list/ol-basic
 list/span-continued
 list/ul-attrs
@@ -703,6 +707,7 @@ table/t-raw
 table/t-spaces
 table/t-text-after
 table/t-text-before
+table/tb-attrs
 table/tb-basic
 table/tb-cell-list
 table/tb-cell-multiline

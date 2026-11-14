@@ -2,6 +2,7 @@ package wikitm
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -55,41 +56,82 @@ func attrPairs(s string) [][2]string {
 	return out
 }
 
-// everything a block may pass through, besides data-* and aria-*. [[a]]
-// handles href itself.
-var allowedAttrs = setOf(
-	"accept", "align", "alt", "autocapitalize", "autoplay", "background",
-	"bgcolor", "border", "buffered", "checked", "cite", "class", "cols",
-	"colspan", "contenteditable", "controls", "coords", "datetime", "decoding",
-	"default", "dir", "dirname", "disabled", "download", "draggable", "for",
-	"form", "frameborder", "headers", "height", "hidden", "high", "hreflang",
-	"id", "inputmode", "ismap", "itemprop", "kind", "label", "lang", "list",
-	"loop", "low", "max", "maxlength", "min", "minlength", "multiple", "muted",
-	"name", "optimum", "pattern", "placeholder", "poster", "preload",
-	"readonly", "required", "reversed", "role", "rows", "rowspan", "scope",
-	"scrolling", "selected", "shape", "size", "sizes", "span", "spellcheck",
-	"src", "srclang", "srcset", "start", "step", "style", "tabindex", "target",
-	"title", "translate", "type", "usemap", "value", "width", "wrap",
-)
+// returns the cleaned value, false = drop it
+type attrCheck func(val string) (string, bool)
 
-// on or off. true, t, 1, yes turn them on, tidy writes hidden="hidden"
-var booleanAttrs = setOf(
-	"autoplay", "checked", "controls", "default", "disabled", "hidden",
-	"ismap", "loop", "multiple", "muted", "readonly", "required", "reversed",
-	"selected",
-)
-
-func setOf(names ...string) map[string]bool {
-	m := make(map[string]bool, len(names))
-	for _, n := range names {
-		m[n] = true
-	}
-	return m
+// Allowed on every block. class/style/id/data-* are Wikidot's, the rest is
+// a11y and lang (CJK glyph picking). [[a]] handles href itself.
+var commonAttrs = map[string]attrCheck{
+	"class": anyValue,
+	"style": anyValue,
+	"id":    authorID,
+	"title": anyValue,
+	"lang":  matching(regexp.MustCompile(`^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$`)),
+	"dir":   oneOf("ltr", "rtl", "auto"),
+	"role":  matching(regexp.MustCompile(`^[a-z]+( [a-z]+)*$`)),
 }
 
-// parseAttrs keeps the allowed attributes, in order of first appearance.
-// Last value wins, empty value = dropped.
-func parseAttrs(s string) []attr {
+var elementAttrs = map[string]map[string]attrCheck{
+	"td":     {"colspan": count, "rowspan": count},
+	"th":     {"colspan": count, "rowspan": count},
+	"ol":     {"type": oneOf("1", "a", "A", "i", "I")},
+	"a":      {"target": oneOf("_blank", "_self", "_parent", "_top")},
+	"iframe": {"width": length, "height": length, "frameborder": oneOf("0", "1"), "scrolling": oneOf("yes", "no", "auto"), "align": oneOf("left", "right", "top", "middle", "bottom")},
+}
+
+func anyValue(val string) (string, bool) { return val, true }
+
+// prefix so page ids can't clash with the layout's
+func authorID(val string) (string, bool) {
+	if !strings.HasPrefix(val, "u-") {
+		val = "u-" + val
+	}
+	return val, true
+}
+
+func matching(re *regexp.Regexp) attrCheck {
+	return func(val string) (string, bool) { return val, re.MatchString(val) }
+}
+
+// case sensitive
+func oneOf(values ...string) attrCheck {
+	return func(val string) (string, bool) {
+		for _, v := range values {
+			if val == v {
+				return v, true
+			}
+		}
+		for _, v := range values {
+			if strings.EqualFold(val, v) && !hasCaseTwin(values, v) {
+				return v, true
+			}
+		}
+		return "", false
+	}
+}
+
+func hasCaseTwin(values []string, v string) bool {
+	for _, w := range values {
+		if w != v && strings.EqualFold(w, v) {
+			return true
+		}
+	}
+	return false
+}
+
+func count(val string) (string, bool) {
+	n, err := strconv.Atoi(strings.TrimSpace(val))
+	if err != nil || n < 1 || n > 1000 {
+		return "", false
+	}
+	return strconv.Itoa(n), true
+}
+
+var length = matching(regexp.MustCompile(`^[0-9]{1,5}(\.[0-9]{1,3})?(px|%|em)?$`))
+
+// parseAttrs filters a start tag's attributes against what the element
+// allows. Order of first appearance, last value wins, empty value = dropped.
+func parseAttrs(tag, s string) []attr {
 	var order []string
 	vals := map[string]string{}
 	for _, m := range attrPairs(s) {
@@ -102,30 +144,28 @@ func parseAttrs(s string) []attr {
 	}
 	var out []attr
 	for _, key := range order {
-		if val, ok := filterAttr(key, vals[key]); ok {
+		if val, ok := filterAttr(tag, key, vals[key]); ok {
 			out = append(out, attr{key, val})
 		}
 	}
 	return out
 }
 
-func filterAttr(key, val string) (string, bool) {
-	allowed := allowedAttrs[key] || strings.HasPrefix(key, "data-") || strings.HasPrefix(key, "aria-")
-	if !allowed || val == "" {
+func filterAttr(tag, key, val string) (string, bool) {
+	if val == "" {
 		return "", false
 	}
-	if booleanAttrs[key] {
-		switch strings.ToLower(val) {
-		case "true", "t", "1", "yes":
-			return key, true
-		}
+	check, ok := commonAttrs[key]
+	if !ok {
+		check, ok = elementAttrs[tag][key]
+	}
+	if !ok && (strings.HasPrefix(key, "data-") || strings.HasPrefix(key, "aria-")) && len(key) > 5 {
+		check, ok = anyValue, true
+	}
+	if !ok {
 		return "", false
 	}
-	// prefix so page ids can't clash with the layout's
-	if key == "id" && !strings.HasPrefix(val, "u-") {
-		val = "u-" + val
-	}
-	return val, true
+	return check(val)
 }
 
 func unquote(s string) string {

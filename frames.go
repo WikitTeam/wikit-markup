@@ -115,7 +115,7 @@ func singleIframe(code string) (src string, attrs []attr, ok bool) {
 		tt := z.Next()
 		switch {
 		case tt == html.ErrorToken:
-			return src, parseAttrs(raw.String()), seenStart
+			return src, parseAttrs("iframe", raw.String()), seenStart
 		case tt == html.TextToken:
 			if strings.TrimSpace(string(z.Text())) != "" {
 				return "", nil, false
@@ -164,7 +164,7 @@ func iframeRule(p *parser) {
 		if !safeHref(sub[1]) {
 			return m
 		}
-		return "\n\n" + p.addToken(deferredBlock(frame(sub[1], parseAttrs(sub[2])))) + "\n\n"
+		return "\n\n" + p.addToken(deferredBlock(frame(sub[1], parseAttrs("iframe", sub[2])))) + "\n\n"
 	})
 }
 

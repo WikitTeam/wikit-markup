@@ -37,7 +37,7 @@ var divPattern = &nestedPattern{
 // a, <p>b</p>, c.
 func divRule(p *parser) {
 	p.replaceNested(divPattern, func(m *nestedMatch) string {
-		open := p.addToken(blockStart("<div" + attrString(parseAttrs(m.head[3])) + ">"))
+		open := p.addToken(blockStart("<div" + attrString(parseAttrs("div", m.head[3])) + ">"))
 		close := p.addToken(blockEnd("</div>"))
 		if m.head[2] == "_" {
 			return m.head[1] + m.head[1] + open + strings.Trim(m.body, "\n") + close

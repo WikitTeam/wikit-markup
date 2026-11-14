@@ -72,7 +72,7 @@ func (p *parser) listBlock(start, end tagLoc) string {
 	body := strings.TrimLeft(p.src[start.end:end.start], phpSpaces)
 	body = strings.TrimRight(body, phpSpaces)
 	var b strings.Builder
-	b.WriteString(p.addToken(literal("<" + start.name + attrString(parseAttrs(start.attrs)) + ">")))
+	b.WriteString(p.addToken(literal("<" + start.name + attrString(parseAttrs(start.name, start.attrs)) + ">")))
 	for {
 		item, ok := firstItem(body)
 		if !ok {
@@ -80,7 +80,7 @@ func (p *parser) listBlock(start, end tagLoc) string {
 			break
 		}
 		b.WriteString(strings.TrimRight(body[:item.start], phpSpaces))
-		b.WriteString(p.addToken(literal("<li" + attrString(parseAttrs(item.attrs)) + ">")))
+		b.WriteString(p.addToken(literal("<li" + attrString(parseAttrs("li", item.attrs)) + ">")))
 		b.WriteString(strings.TrimLeft(body[item.bodyStart:item.bodyEnd], phpSpaces))
 		b.WriteString(p.addToken(literal("</li>")))
 		body = body[item.end:]

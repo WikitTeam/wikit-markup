@@ -18,7 +18,7 @@ var anchorBlockPattern = &nestedPattern{
 // "javascript:alert-1". javascript:; is allowed.
 func anchorBlockRule(p *parser) {
 	p.replaceNested(anchorBlockPattern, func(m *nestedMatch) string {
-		attrs := parseAttrs(m.head[2])
+		attrs := parseAttrs("a", m.head[2])
 		href := ""
 		for _, kv := range attrPairs(m.head[2]) {
 			if kv[0] == "href" {

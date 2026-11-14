@@ -30,6 +30,7 @@ var rules = []ruleEntry{
 	{rawRule, always},
 	{backquoteRawRule, always},
 	{moduleRule, pageSyntax},
+	{iftagsRule, bracketBlock},
 	{commentRule, always},
 	{htmlRule, bracketBlock},
 	{iframeRule, bracketBlock},

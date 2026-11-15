@@ -34,9 +34,9 @@ func pageLinkRule(p *parser) {
 }
 
 func (p *parser) tripleLink(target, anchor, label string, hasAnchor, hasLabel bool) token {
-	// * = new tab
+	// * = new tab, but only for URLs. On a page name it's part of the name
 	newTab := false
-	if rest, ok := strings.CutPrefix(target, "*"); ok {
+	if rest, ok := strings.CutPrefix(target, "*"); ok && looksLikeURL(phpTrim(rest)) {
 		newTab = true
 		target = rest
 	}

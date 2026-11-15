@@ -439,7 +439,10 @@ link/fl-label-spaces
 link/fl-label-tab
 link/fl-lt
 link/fl-markup-label
+link/fl-markup-name
 link/fl-multiline-name
+link/fl-newtab-forms
+link/fl-newtab-space
 link/fl-newtab-url
 link/fl-number
 link/fl-only-symbols

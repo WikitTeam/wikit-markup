@@ -180,7 +180,7 @@ func safeHref(url string) bool {
 		return false
 	case lower == "javascript:;":
 		return true
-	case strings.HasPrefix(lower, "javascript:"):
+	case strings.HasPrefix(lower, "javascript:"), strings.HasPrefix(lower, "data:"):
 		return false
 	}
 	return true

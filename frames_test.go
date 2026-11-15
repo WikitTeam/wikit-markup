@@ -49,9 +49,11 @@ func TestHTMLFrameIsolated(t *testing.T) {
 func TestFrameRefusedAddresses(t *testing.T) {
 	sources := []string{
 		"[[iframe javascript:alert(1)]]",
+		"[[iframe data:text/html,x]]",
 		"[[iframe :other-site:page]]",
 		"[[embed]]\n<iframe src=\"javascript:alert(1)\"></iframe>\n[[/embed]]",
 		"[[embed]]\n<iframe src=\"vbscript:x\"></iframe>\n[[/embed]]",
+		"[[embed]]\n<iframe src=\"data:text/html,x\"></iframe>\n[[/embed]]",
 	}
 	for _, src := range sources {
 		if got := Render(src); strings.Contains(got, "<iframe") {

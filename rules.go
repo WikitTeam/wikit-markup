@@ -32,6 +32,7 @@ var rules = []ruleEntry{
 	{moduleRule, pageSyntax},
 	{iftagsRule, bracketBlock},
 	{commentRule, always},
+	{functionsRule, bracketBlock},
 	{htmlRule, bracketBlock},
 	{iframeRule, bracketBlock},
 	{dateRule, bracketBlock},

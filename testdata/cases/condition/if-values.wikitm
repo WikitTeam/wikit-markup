@@ -1,0 +1,23 @@
+[0] [[#if 1 | yes | no]]
+
+[1] [[#if 0 | yes | no]]
+
+[2] [[#if  | yes | no]]
+
+[3] [[#if    | yes | no]]
+
+[4] [[#if 0.0 | yes | no]]
+
+[5] [[#if  0  | yes | no]]
+
+[6] [[#if abc | yes | no]]
+
+[7] [[#if 00 | yes | no]]
+
+[8] [[#if false | yes | no]]
+
+[9] [[#if -0 | yes | no]]
+
+[10] [[#if x | a | yes | no]]
+
+[11] [[#if 1 | a | b | c | yes | no]]

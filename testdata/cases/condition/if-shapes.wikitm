@@ -1,0 +1,28 @@
+[[#if 1|a|b]]
+
+[[#if 1 | a ]]
+
+[[#if 0 | a ]]
+
+[[#if 1]]
+
+[[#if 0]]
+
+[[#if 1 |  spaced  out  | b]]
+
+[[#if 1 | **bold** | b]]
+
+[[#if 1 | [[[page]]] | b]]
+
+[[#if 1 | a
+b | c]]
+
+[[#if [[#if 1|x|]] | outer | none]]
+
+[[#IF 1 | a | b]]
+
+[[# if 1 | a | b]]
+
+[[#if 1 | a | b ]]x
+
+a [[#if 1 | | b]] c

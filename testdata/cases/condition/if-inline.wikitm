@@ -1,0 +1,1 @@
+[[#if 1 | yes | no]] [[#if 0 | yes | no]] [[#if | yes | no]]

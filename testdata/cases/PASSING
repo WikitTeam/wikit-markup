@@ -134,6 +134,14 @@ collapsible/hide-bottom
 collapsible/hide-neither
 collapsible/nested
 collapsible/unfolded
+condition/if-block
+condition/if-in-arg
+condition/if-inline
+condition/if-shapes
+condition/if-values
+condition/ifcategory
+condition/iftags-neg
+condition/iftags
 container/attr-filter
 container/bool-attrs
 container/div

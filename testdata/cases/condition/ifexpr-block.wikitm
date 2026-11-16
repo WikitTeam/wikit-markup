@@ -1,0 +1,5 @@
+[[ifexpr 2 > 0]]
+yes
+[[else]]
+no
+[[/ifexpr]]

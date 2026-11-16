@@ -1,0 +1,21 @@
+[0] [[#ifexpr 1 | yes | no]]
+
+[1] [[#ifexpr 0 | yes | no]]
+
+[2] [[#ifexpr 2 > 1 | yes | no]]
+
+[3] [[#ifexpr 2 < 1 | yes | no]]
+
+[4] [[#ifexpr abc | yes | no]]
+
+[5] [[#ifexpr  | yes | no]]
+
+[6] [[#ifexpr 1/0 | yes | no]]
+
+[7] [[#ifexpr 0.0 | yes | no]]
+
+[8] [[#ifexpr -1 | yes | no]]
+
+[9] [[#ifexpr 3 = 3 | yes | no]]
+
+[10] [[#ifexpr 1 and 0 | yes | no]]

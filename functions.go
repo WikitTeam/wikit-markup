@@ -5,10 +5,12 @@ import (
 	"strings"
 )
 
-// [[#if]]. Ends at the first ]] so no nesting.
+// [[#expr]], [[#if]], [[#ifexpr]]. They end at the first ]] so no nesting.
 // Run early so you can do [[div class="box [[#if 1 | wide | narrow ]]"]].
 var (
-	ifTag = regexp.MustCompile(`(?is)\[\[#(if)\s(.*?)\]\]`)
+	exprTag   = regexp.MustCompile(`(?is)\[\[#(expr)\s(.*?)\]\]`)
+	ifTag     = regexp.MustCompile(`(?is)\[\[#(if)\s(.*?)\]\]`)
+	ifexprTag = regexp.MustCompile(`(?is)\[\[#(ifexpr)\s(.*?)\]\]`)
 )
 
 // functionsRule pastes the results back into the source as plain text.
@@ -22,6 +24,28 @@ var (
 // Messages show them raw. Can't just skip the rule there, the [link] rule
 // would grab "[[#if 1 | a ]]" and make "[<a href="#if">1 | a</a> ]".
 func functionsRule(p *parser) {
+	p.src = exprTag.ReplaceAllStringFunc(p.src, func(m string) string {
+		g := exprTag.FindStringSubmatch(m)
+		if g[1] != "expr" {
+			return ""
+		}
+		return evalExpr(g[2])
+	})
+	p.src = ifexprTag.ReplaceAllStringFunc(p.src, func(m string) string {
+		g := ifexprTag.FindStringSubmatch(m)
+		if g[1] != "ifexpr" {
+			return ""
+		}
+		cond, then, els := ifParts(g[2])
+		v, err := exprValueOf(cond)
+		switch {
+		case err != "":
+			return string(err)
+		case v.truthy():
+			return then
+		}
+		return els
+	})
 	p.src = ifTag.ReplaceAllStringFunc(p.src, func(m string) string {
 		g := ifTag.FindStringSubmatch(m)
 		if g[1] != "if" {

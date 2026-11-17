@@ -141,19 +141,33 @@ func moduleRule(p *parser) {
 }
 
 // moduleBodyEnd finds the matching [[/module]], skipping nested bodies.
+// Linear, one tag at a time. Start tags go through moduleHead too, otherwise
+// this and moduleRule could disagree on where a tag ends.
 func (p *parser) moduleBodyEnd(s string, from int) (bodyEnd, tagEnd int, ok bool) {
 	const endTag = "[[/module]]"
-	for i := from; i < len(s); i++ {
-		if strings.HasPrefix(strings.ToLower(s[i:]), endTag) {
-			return i, i + len(endTag), true
+	depth := 0
+	for i := from; i < len(s); {
+		k := strings.Index(s[i:], "[[")
+		if k < 0 {
+			break
 		}
-		if name, _, n, ok := moduleHead(s[i:]); ok && p.moduleHasBody(name) {
-			_, te, found := p.moduleBodyEnd(s, i+n)
-			if !found {
-				return 0, 0, false
+		i += k
+		if len(s)-i >= len(endTag) && strings.EqualFold(s[i:i+len(endTag)], endTag) {
+			if depth == 0 {
+				return i, i + len(endTag), true
 			}
-			i = te - 1
+			depth--
+			i += len(endTag)
+			continue
 		}
+		if name, _, n, ok := moduleHead(s[i:]); ok {
+			if p.moduleHasBody(name) {
+				depth++
+			}
+			i += n
+			continue
+		}
+		i++
 	}
 	return 0, 0, false
 }

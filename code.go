@@ -70,24 +70,48 @@ func codeRule(p *parser) {
 // was just text. "[[code]]⏎[[code]]⏎x⏎[[/code]]" is one
 // block with "[[code]]" as its first line.
 func codeBodyEnd(s string, from int) (bodyEnd, tagEnd int, ok bool) {
-	loc := codeTag.FindStringSubmatchIndex(s[from:])
+	c := &codeScan{s: s, memo: map[int][3]int{}}
+	return c.scan(from)
+}
+
+// cache per position, otherwise lots of [[code]] tags make this quadratic
+type codeScan struct {
+	s    string
+	memo map[int][3]int // position -> body end, tag end, found (1 or 0)
+}
+
+func (c *codeScan) scan(i int) (bodyEnd, tagEnd int, ok bool) {
+	if r, seen := c.memo[i]; seen {
+		return r[0], r[1], r[2] == 1
+	}
+	c.memo[i] = [3]int{} // guards against a loop; the real answer follows
+	s := c.s
+	loc := codeTag.FindStringSubmatchIndex(s[i:])
 	if loc == nil {
 		return 0, 0, false
 	}
-	start, end := from+loc[0], from+loc[1]
+	start, end := i+loc[0], i+loc[1]
+	var r [3]int
 	switch {
 	case loc[2] >= 0 && (end == len(s) || isPHPSpace(s[end])):
-		return start, end, true
+		r = [3]int{start, end, 1}
 	case loc[2] < 0 && (start == 0 || s[start-1] == '\n'):
 		// nested block, but only if we can still close after it
-		if _, nestedEnd, found := codeBodyEnd(s, end); found {
-			if be, te, ok := codeBodyEnd(s, nestedEnd); ok {
-				return be, te, true
+		if _, nestedEnd, found := c.scan(end); found {
+			if be, te, ok := c.scan(nestedEnd); ok {
+				r = [3]int{be, te, 1}
+				break
 			}
 		}
+		fallthrough
+	default:
+		// just text then
+		if be, te, ok := c.scan(start + 1); ok {
+			r = [3]int{be, te, 1}
+		}
 	}
-	// just text then
-	return codeBodyEnd(s, start+1)
+	c.memo[i] = r
+	return r[0], r[1], r[2] == 1
 }
 
 func trimCode(body string) string {

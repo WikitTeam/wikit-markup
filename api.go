@@ -47,6 +47,14 @@ func (o Options) RenderAll(source string) Result {
 	return o.run(source, false)
 }
 
+// Collect is for indexing. Every condition counts as true and both
+// [[#if]]/[[#ifexpr]] branches are kept, the Result then has every code
+// block, html block, link and include the page could ever show.
+// Don't show the HTML to anyone, it's meaningless.
+func (o Options) Collect(source string) Result {
+	return o.run(source, true)
+}
+
 // TODO compile / fill-modules as two steps, so pages with ListPages etc.
 // can be cached without going stale
 func (o Options) run(source string, collect bool) Result {
@@ -67,8 +75,8 @@ func (o Options) run(source string, collect bool) Result {
 }
 
 // recordedBlock writes itself into the parser's results (Result.Code etc.)
-// at render time. That way blocks a later rule threw out never show up
-// there.
+// at render time. That way blocks a later rule threw out, like a false
+// [[iftags]], never show up there.
 type recordedBlock struct {
 	blockToken
 	record func(p *parser)

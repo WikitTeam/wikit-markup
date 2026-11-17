@@ -37,6 +37,9 @@ func functionsRule(p *parser) {
 			return ""
 		}
 		cond, then, els := ifParts(g[2])
+		if p.collect {
+			return then + "\n" + els
+		}
 		v, err := exprValueOf(cond)
 		switch {
 		case err != "":
@@ -52,6 +55,9 @@ func functionsRule(p *parser) {
 			return ""
 		}
 		cond, then, els := ifParts(g[2])
+		if p.collect {
+			return then + "\n" + els
+		}
 		if cond == "" || cond == "0" || cond == "false" {
 			return els
 		}

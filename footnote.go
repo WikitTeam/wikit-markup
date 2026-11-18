@@ -73,6 +73,6 @@ func isOn(v string) bool {
 
 // Same onclick as Wikidot because themes select [onclick*="footnote-"].
 // ids are [a-z0-9-] so no escaping.
-func jumpCall(id string) string {
+func scrollCall(id string) string {
 	return "WIKITM.page.utils.scrollToReference('" + id + "')"
 }

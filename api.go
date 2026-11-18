@@ -1,5 +1,9 @@
 package wikitm
 
+import (
+	"strings"
+)
+
 // Context is where the text gets shown. Decides what syntax is allowed.
 type Context int
 
@@ -93,6 +97,18 @@ func (p *parser) skips(k ruleKind) bool {
 		return k == pageSyntax
 	case InlineContext:
 		return k != always
+	}
+	return false
+}
+
+// localFileOff is true when an attached file ("page/file" or bare "file")
+// isn't allowed here. Messages need Page.FullName for bare names.
+func (p *parser) localFileOff(name string) bool {
+	switch p.opts.Context {
+	case MessageContext:
+		return p.opts.Page.FullName == "" && !strings.Contains(name, "/")
+	case InlineContext:
+		return true
 	}
 	return false
 }

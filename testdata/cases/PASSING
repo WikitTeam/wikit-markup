@@ -386,6 +386,9 @@ heading/toc-link
 heading/trailing-plus
 heading/two-spaces
 heading/with-break
+image/link-new-tab
+image/other-page
+image/url
 include/in-raw
 include/noinclude
 include/not-line-start

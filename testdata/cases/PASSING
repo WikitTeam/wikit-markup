@@ -1,3 +1,4 @@
+align/center-paragraph
 align/center
 align/justify
 align/left
@@ -637,6 +638,18 @@ list/ulx-s
 list/ulx-t
 list/ulx-u
 list/ulx-v
+misc/center-line
+misc/date-format
+misc/deflist-multiline
+misc/email-mailto
+misc/email
+misc/embedaudio
+misc/embedvideo
+misc/file-other-page
+misc/iframe-attrs
+misc/note-inline
+misc/note
+misc/table-columns
 paragraph/backslash-in-code
 paragraph/backslash-join
 paragraph/basic

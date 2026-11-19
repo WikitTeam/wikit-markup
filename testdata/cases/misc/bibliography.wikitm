@@ -1,0 +1,6 @@
+[[bibliography]]
+: k : Ref
+: l : Other
+[[/bibliography]]
+
+((bibcite k)) ((bibcite l))

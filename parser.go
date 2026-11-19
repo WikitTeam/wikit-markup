@@ -21,10 +21,12 @@ type parser struct {
 	tokens []token
 	opts   Options
 
-	headings   int        // headings numbered so far, for their ids
-	tocEntries []tocEntry // the headings that go into a table of contents
-	footnotes  []string   // the texts of the footnotes, in order
-	tabviews   int        // tab views so far, for their ids
+	headings   int            // headings numbered so far, for their ids
+	tocEntries []tocEntry     // the headings that go into a table of contents
+	footnotes  []string       // the texts of the footnotes, in order
+	tabviews   int            // tab views so far, for their ids
+	bibItems   map[string]int // the number of each bibliography label
+	bibcites   int            // citations so far, for their ids
 
 	// Options.Collect, keep every branch
 	collect bool

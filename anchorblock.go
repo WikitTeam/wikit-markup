@@ -35,7 +35,7 @@ func anchorBlockRule(p *parser) {
 		if m.head[1] == "_" {
 			// line starting with [[a_]] gets no <p>, Wikidot treats it
 			// like a block here for some reason
-			open = blockHTML(out + ">")
+			open = lineStartBlock(out + ">")
 			body = strings.Trim(body, "\n")
 		}
 		return p.addToken(open) + body + p.addToken(literal("</a>"))

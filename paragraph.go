@@ -28,11 +28,17 @@ func brRule(p *parser) {
 // a line and then a blank line
 var paragraphLine = regexp.MustCompile(`(?m)^.*?\n[ \t\n\v\f\r]*?\n`)
 
-// a line that starts with a block gets no <p>
+// Anywhere in a line keeps the whole line out of <p>.
+// "text [[image x.png]] text" gets no paragraph.
 type blockToken interface {
 	token
 	block()
 }
+
+// like blockToken but only counts at the start of the line ([[a_]])
+type lineStartBlock string
+
+func (l lineStartBlock) html(*parser) string { return string(l) }
 
 func phpTrim(s string) string {
 	return strings.Trim(s, " \t\n\r\x00\x0b")
@@ -45,12 +51,35 @@ func paragraphRule(p *parser) {
 			return ""
 		}
 		if t, ok := p.leadingToken(m); ok {
-			if _, isBlock := t.(blockToken); isBlock {
+			if _, isLeading := t.(lineStartBlock); isLeading {
 				return m
 			}
 		}
+		if p.hasBlockToken(m) {
+			return m
+		}
 		return p.addToken(literal("<p>")) + text + p.addToken(literal("</p>\n\n")) + "\n\n"
 	})
+}
+
+func (p *parser) hasBlockToken(s string) bool {
+	for {
+		i := strings.IndexRune(s, tokenMark)
+		if i < 0 {
+			return false
+		}
+		if t, ok := p.leadingToken(s[i:]); ok {
+			if _, isBlock := t.(blockToken); isBlock {
+				return true
+			}
+		}
+		s = s[i+len(string(tokenMark)):]
+		j := strings.IndexRune(s, tokenMark)
+		if j < 0 {
+			return false
+		}
+		s = s[j+len(string(tokenMark)):]
+	}
 }
 
 func (p *parser) leadingToken(s string) (token, bool) {

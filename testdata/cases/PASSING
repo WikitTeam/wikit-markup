@@ -152,6 +152,7 @@ condition/iftags-neg
 condition/iftags
 container/attr-filter
 container/bool-attrs
+container/div-underscore
 container/div
 container/id-prefix
 container/nested-div
@@ -186,10 +187,15 @@ cross/divu-align-text
 cross/divu-align
 cross/divu-collapsible
 cross/divu-div
+cross/divu-divu-blank
 cross/divu-edge-blank
 cross/divu-head-blank
+cross/divu-heading
 cross/divu-inner-blank
+cross/divu-list
 cross/divu-nested-blank
+cross/divu-span-blank
+cross/divu-three
 cross/dup-bold
 cross/dup-div-first
 cross/dup-inline-start

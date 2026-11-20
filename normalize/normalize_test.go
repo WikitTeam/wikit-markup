@@ -25,6 +25,7 @@ func TestHTML(t *testing.T) {
 		{"hashed html frame id", `<iframe id="wikitm-html-1f3870be274f6c49"></iframe>`, `<iframe id="wikitm-html-X"></iframe>`},
 		{"upper case tags", "<P CLASS=a>x</P>", `<p class="a">x</p>`},
 		{"front end handlers dropped", `<a class="footnoteref" onclick="WIKIDOT.page.utils.scrollToReference('footnote-1')">1</a>`, `<a class="footnoteref">1</a>`},
+		{"wikitm's handlers dropped", `<a href="javascript:;" onclick="WIKITM.page.listeners.foldToc(event)">x</a>`, `<a href="javascript:;">x</a>`},
 		{"wikitm's marks dropped", `<a data-wikitm="tab" href="javascript:;">x</a>`, `<a href="javascript:;">x</a>`},
 		{"other scripts kept", `<a onclick="X.page.utils.scrollToReference('a')">x</a>`, `<a onclick="X.page.utils.scrollToReference(&#39;a&#39;)">x</a>`},
 		{"other handlers kept", `<a onclick="WIKIDOT.page.listeners.userInfo(1); return false;">u</a>`, `<a onclick="WIKIDOT.page.listeners.userInfo(1); return false;">u</a>`},

@@ -1,0 +1,1 @@
+[[button set-tags text="x" +a]] [[button set-tags +a -b text="x" +c]] [[button set-tags +a foo="y" text="x"]] [[button set-tags +a class="c" text="x" style="s"]]

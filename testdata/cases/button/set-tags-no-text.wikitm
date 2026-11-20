@@ -1,0 +1,5 @@
+[[button set-tags]]
+
+[[button set-tags +a]]
+
+[[button set_tags +a text="x"]]

@@ -77,6 +77,12 @@ block/escaped-quote
 block/spaces-inside
 block/unclosed
 block/unquoted-arg
+button/set-tags-chars
+button/set-tags-order
+button/set-tags-tags
+button/set-tags-text
+button/set-tags
+button/text-markup
 code/cb-after-end
 code/cb-around-text
 code/cb-attrs

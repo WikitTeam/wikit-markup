@@ -1,0 +1,1 @@
+[[button set-tags +a.b:c_d/e#f text="x"]] [[button set-tags +a, -b text="x"]] [[button set-tags +a] +b[ +c| +d; +e( text="x"]] [[button set-tags +a\b text="x"]] [[button set-tags +a　-b text="x"]]

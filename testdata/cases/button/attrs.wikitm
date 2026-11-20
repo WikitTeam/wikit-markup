@@ -1,0 +1,3 @@
+[[button edit text="A" class="foo bar" style="color: red"]]
+[[button edit class="" style="s"]]
+[[button edit text="x"style="y"]]

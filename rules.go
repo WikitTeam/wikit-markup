@@ -62,6 +62,7 @@ var rules = []ruleEntry{
 	{deflistRule, always},
 	{tableRule, always},
 	{blockTableRule, bracketBlock},
+	{buttonRule, pageSyntax},
 	{listBlockRule, bracketBlock},
 	{imageRule, bracketBlock},
 	{embedRule, bracketBlock},

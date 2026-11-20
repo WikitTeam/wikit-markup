@@ -157,7 +157,8 @@ func newline(b *strings.Builder) {
 }
 
 // onclick handlers from Wikidot's page script, minus the "WIKIDOT." part.
-// We leave these to the front end. Dropped before diffing.
+// We emit the same ones on WIKITM., the old renderer emits none. Dropped
+// before diffing.
 var frontEndCalls = []string{
 	"page.utils.scrollToReference(",
 	"page.listeners.foldToc(",
@@ -165,23 +166,38 @@ var frontEndCalls = []string{
 }
 
 func isFrontEndCall(val string) bool {
-	rest, ok := strings.CutPrefix(val, "WIKIDOT.")
-	return ok && slices.ContainsFunc(frontEndCalls, func(c string) bool { return strings.HasPrefix(rest, c) })
+	for _, script := range []string{"WIKIDOT.", "WIKITM."} {
+		if rest, ok := strings.CutPrefix(val, script); ok {
+			return slices.ContainsFunc(frontEndCalls, func(c string) bool { return strings.HasPrefix(rest, c) })
+		}
+	}
+	return false
 }
+
+// Wikidot's [[button talk]]. Ours goes through a listener like the rest.
+const talkCall = "window.location.href='/talk:'+WIKIREQUEST.info.pageUnixName"
 
 // == target="_blank"
 const newWindowCall = "window.open(this.href, '_blank'); return false;"
 
 // frontEndAttrs evens out the script hooks. Drops frontEndCalls and our
-// data-wikitm, turns newWindowCall into target="_blank".
+// data-wikitm / data-button-type, turns newWindowCall into target="_blank"
+// and renames WIKITM. calls to WIKIDOT.
 func frontEndAttrs(attrs []html.Attribute) []html.Attribute {
 	var out []html.Attribute
 	newWindow := false
 	for _, a := range attrs {
-		if strings.HasPrefix(a.Key, "data-wikitm") {
+		if strings.HasPrefix(a.Key, "data-wikitm") || a.Key == "data-button-type" {
 			continue
 		}
 		if a.Key == "onclick" {
+			// other calls ([[button]] etc.) stay, names match after the rename
+			if a.Val == talkCall {
+				a.Val = "WIKIDOT.page.listeners.talkClick(event)"
+			}
+			if rest, ok := strings.CutPrefix(a.Val, "WIKITM."); ok {
+				a.Val = "WIKIDOT." + rest
+			}
 			if strings.TrimSpace(a.Val) == newWindowCall {
 				newWindow = true
 				continue

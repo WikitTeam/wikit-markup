@@ -1,0 +1,13 @@
+[[button set-tags a b text="x"]]
+
+[[button set-tags +a'b text="x"]]
+
+[[button set-tags +a"b text="x"]]
+
+[[button set-tags +a<b text="x"]]
+
+[[button set-tags +a=b text="x"]]
+
+[[button set-tags + text="x"]]
+
+[[button set-tags +a,text="x"]]

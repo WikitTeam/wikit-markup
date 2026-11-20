@@ -1,0 +1,1 @@
+[[button set-tags  +a   -b  text="x"]] [[button set-tags +a	-b text="x"]] [[button set-tags +A ++b +-c +d+e text="x"]] [[button set-tags +丢失 -发现 text="x"]]

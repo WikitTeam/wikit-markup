@@ -1,0 +1,1 @@
+[[button edit id="x" title="t" onclick="alert(1)"]] [[button edit TEXT="x"]] [[button edit text=x class="c"]] [[button edit foo text="x"]] [[button edit text = "x"]]

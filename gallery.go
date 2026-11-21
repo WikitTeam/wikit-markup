@@ -7,25 +7,64 @@ import (
 )
 
 var (
-	// Every line has to be a ": name" item and both tags at line start.
+	// List form. Every line has to be a ": name" item and both tags at line
+	// start, otherwise it's just the start tag (galleryHead).
 	galleryList = regexp.MustCompile(`(?im)^\[\[gallery(\s[^\]\n]*)?\]\]\n((?::[ \t]+\S[^\n]*\n)+)\[\[/gallery\]\]`)
+	galleryHead = regexp.MustCompile(`(?im)^\[\[gallery(\s[^\]\n]*)?\]\]`)
 	galleryItem = regexp.MustCompile(`^:[ \t]+(\S+)(.*)$`)
 )
 
 // anything else = thumbnail
 var gallerySizes = map[string]bool{"square": true, "thumbnail": true, "small": true, "medium": true, "original": true}
 
-// galleryRule, a ": name" list of files.
+// galleryRule, either the page's attachments or a ": name" list.
 //
 // No Wikidot lightbox script. We tag the box data-wikitm="gallery" and the
 // links data-wikitm="gallery-view" and the host does the viewer.
 // viewer="no"/"false" turns it off.
+//
+// The attachment form is a bit different on Wikidot. No classes on links
+// and images, and the viewer links go to medium.jpg instead of the file.
+//
+// TODO not checked on Wikidot yet: page with images and other files mixed,
+// are the non-images skipped? (host filters for now)
 func galleryRule(p *parser) {
 	p.replace(galleryList, func(m []string) string {
 		size, viewer := p.galleryOptions(m[1])
 		var items []string
 		for _, line := range strings.Split(strings.TrimSuffix(m[2], "\n"), "\n") {
 			items = append(items, p.galleryListItem(line, size, viewer))
+		}
+		return p.galleryBox(items)
+	})
+	p.replace(galleryHead, func(m []string) string {
+		size, viewer := p.galleryOptions(m[1])
+		if !p.opts.Page.Exists {
+			return p.galleryError("gallery-no-page")
+		}
+		var names []string
+		if p.opts.Files != nil {
+			names = p.opts.Files.Images(p.opts.Page.FullName)
+		}
+		if len(names) == 0 {
+			return p.galleryError("gallery-no-images")
+		}
+		var items []string
+		for _, name := range names {
+			file := p.opts.Page.FullName + "/" + name
+			resized := "/local--resized-images/" + file + "/"
+			href, src := "/local--files/"+file, resized+size+".jpg"
+			if viewer {
+				href = resized + "medium.jpg"
+			}
+			if size == "original" {
+				src = resized + "medium.jpg"
+			}
+			a := `<a href="` + specialChars(href) + `"`
+			if viewer {
+				a += dataAttr("gallery-view")
+			}
+			items = append(items, galleryItemHTML(size, a+`><img src="`+specialChars(src)+`" alt="" /></a>`))
 		}
 		return p.galleryBox(items)
 	})
@@ -38,6 +77,10 @@ func (p *parser) galleryOptions(args string) (size string, viewer bool) {
 		size = "thumbnail"
 	}
 	return size, opts["viewer"] != "no" && opts["viewer"] != "false"
+}
+
+func (p *parser) galleryError(id string) string {
+	return "\n\n" + p.addToken(blockHTML(`<div class="error-block">`+escaper.Replace(p.msg(id))+"</div>")) + "\n\n"
 }
 
 func (p *parser) galleryListItem(line, size string, viewer bool) string {

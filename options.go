@@ -19,6 +19,8 @@ type Options struct {
 	// site's language.
 	Messages Messages
 	Includes Includes
+	// Files is for [[gallery]] without a list.
+	Files Files
 	// IncludeDepth caps nested include rounds. 0 = 10, what a saved
 	// Wikidot page does.
 	IncludeDepth int
@@ -45,6 +47,14 @@ type HTMLBlocks interface {
 	// InjectedCode goes in front of the frame's content, e.g. a script
 	// that resizes the frame.
 	InjectedCode(id string) string
+}
+
+// Files is about attachments.
+type Files interface {
+	// Images returns the image attachments of the page being rendered,
+	// sorted by name like Wikidot's file list (that's the order a
+	// [[gallery]] without a list uses). Only called if Page.Exists.
+	Images(page string) []string
 }
 
 // Pages does page name normalization and existence checks for links.

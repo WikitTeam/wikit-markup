@@ -1,0 +1,12 @@
+[[gallery]]
+: a.jpg alt="A"
+: b.jpg alt="1" alt="2"
+: c.jpg  link="x"   alt="y"
+: d.jpg	alt="y"
+: e.jpg x
+: f.jpg alt="q" junk link="l"
+: g.jpg alt="x\"y"
+: h.jpg alt='q'
+:  i.jpg
+:	j.jpg
+[[/gallery]]

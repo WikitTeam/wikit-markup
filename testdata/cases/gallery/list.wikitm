@@ -1,0 +1,5 @@
+[[gallery size="medium"]]
+: photo.jpg
+: other-page/diagram.png alt="diagram"
+: https://example.com/picture.png link="news:2024"
+[[/gallery]]

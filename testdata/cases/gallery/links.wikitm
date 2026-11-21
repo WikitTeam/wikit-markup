@@ -1,0 +1,9 @@
+[[gallery size="medium"]]
+: a.jpg link="news:2024"
+: b.jpg link="http://x.com/"
+: c.jpg link="*x"
+: d.jpg link="*http://x"
+: e.jpg link=""
+: f.jpg link="/p"
+: g.jpg link="p q"
+[[/gallery]]

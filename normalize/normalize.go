@@ -42,6 +42,8 @@ var randomIDs = []struct {
 	{regexp.MustCompile(`/html/[0-9a-f]+-\d+`), "/html/X"},
 	// wiki-tabview-<md5>, and the tabView<md5> JS variable
 	{regexp.MustCompile(`(wiki-tabview-|tabView)[0-9a-f]{32}`), "${1}X"},
+	// gallery-box-277866
+	{regexp.MustCompile(`gallery-box-\d+`), "gallery-box-X"},
 	// ours, wikitm-html-1f3870be274f6c49
 	{regexp.MustCompile(`wikitm-html-[0-9a-f]+`), "wikitm-html-X"},
 	// versioned static path .../v--c5ce02208cf9/...

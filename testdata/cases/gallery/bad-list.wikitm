@@ -1,0 +1,15 @@
+[[gallery]]
+:a.jpg
+: b.jpg
+[[/gallery]]
+
+[[gallery]]
+: a.jpg
+
+: b.jpg
+[[/gallery]]
+
+[[gallery]]
+: a.jpg
+: 
+[[/gallery]]

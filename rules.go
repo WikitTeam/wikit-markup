@@ -58,6 +58,7 @@ var rules = []ruleEntry{
 	{collapsibleRule, bracketBlock},
 	{tabviewRule, bracketBlock},
 	{noteRule, bracketBlock},
+	{galleryRule, pageSyntax},
 	{listRule, always},
 	{deflistRule, always},
 	{tableRule, always},

@@ -1,0 +1,10 @@
+[[gallery]]
+xyz
+
+[[gallery size="small"]] text
+
+x [[gallery]] y
+
+[[gallery size="small" foo]]
+: a.jpg
+[[/gallery]]

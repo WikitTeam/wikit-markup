@@ -22,6 +22,7 @@ func TestHTML(t *testing.T) {
 		{"random bibcite id", `<a id="bibcite-1-11950a">1</a>`, `<a id="bibcite-1-X">1</a>`},
 		{"random tabview id", `<div id="wiki-tabview-27fd0caa4659a85a5bbcaf5ef236520b"></div><script>new TabView('wiki-tabview-27fd0caa4659a85a5bbcaf5ef236520b')</script>`, `<div id="wiki-tabview-X"></div>
 <script>new TabView('wiki-tabview-X')</script>`},
+		{"random gallery id", `<div id="gallery-box-277866"></div>`, `<div id="gallery-box-X"></div>`},
 		{"hashed html frame id", `<iframe id="wikitm-html-1f3870be274f6c49"></iframe>`, `<iframe id="wikitm-html-X"></iframe>`},
 		{"upper case tags", "<P CLASS=a>x</P>", `<p class="a">x</p>`},
 		{"front end handlers dropped", `<a class="footnoteref" onclick="WIKIDOT.page.utils.scrollToReference('footnote-1')">1</a>`, `<a class="footnoteref">1</a>`},

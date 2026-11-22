@@ -40,6 +40,8 @@ var rules = []ruleEntry{
 	{pageLinkRule, always},
 	{footnoteRule, bracketBlock},
 	{footnoteBlockRule, bracketBlock},
+	{bibliographyRule, bracketBlock},
+	{bibciteRule, always},
 	{divGapRule, always},
 	{anchorRule, bracketBlock},
 	{userRule, bracketBlock},

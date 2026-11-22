@@ -60,6 +60,48 @@ var (
 	bibciteTag      = regexp.MustCompile(`(?i)\(\(bibcite\s([a-z0-9]+)\)\)`)
 )
 
+// only the first [[bibliography]] counts
+func bibliographyRule(p *parser) {
+	loc := bibliographyTag.FindStringSubmatchIndex(p.src)
+	if loc == nil {
+		return
+	}
+	args, inner := "", p.src[loc[4]:loc[5]]
+	if loc[2] >= 0 {
+		args = p.src[loc[2]:loc[3]]
+	}
+	title, ok := options(args)["title"]
+	if !ok {
+		title = p.msg("bibliography-title")
+	}
+	if p.bibItems == nil {
+		p.bibItems = map[string]int{}
+	}
+	items := bibItem.ReplaceAllStringFunc(inner, func(line string) string {
+		g := bibItem.FindStringSubmatch(line)
+		n := len(p.bibItems) + 1
+		p.bibItems[strings.ToLower(g[1])] = n
+		id := strconv.Itoa(n)
+		return p.addToken(blockHTML(`<div class="bibitem" id="bibitem-`+id+`">`+id+". ")) +
+			phpTrim(g[2]) + p.addToken(blockHTML("</div>"))
+	})
+	open := `<div class="bibitems">`
+	if title != "" {
+		open += `<div class="title">` + escaper.Replace(title) + "</div>"
+	}
+	block := "\n" + p.addToken(blockHTML(open)) + strings.ReplaceAll(items, "\n", " ") + p.addToken(blockHTML("</div>")) + "\n"
+	p.src = p.src[:loc[0]] + block + p.src[loc[1]:]
+}
+
+// Number is filled in after all rules ran, the cite can come before the
+// bibliography.
+func bibciteRule(p *parser) {
+	p.replace(bibciteTag, func(m []string) string {
+		p.bibcites++
+		return p.addToken(bibcite{label: m[1], n: p.bibcites})
+	})
+}
+
 type bibcite struct {
 	label string
 	n     int // which citation of the page this is

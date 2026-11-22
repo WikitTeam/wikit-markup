@@ -21,7 +21,7 @@ var gallerySizes = map[string]bool{"square": true, "thumbnail": true, "small": t
 //
 // No Wikidot lightbox script. We tag the box data-wikitm="gallery" and the
 // links data-wikitm="gallery-view" and the host does the viewer.
-// viewer="no"/"false" turns it off.
+// viewer="no"/"false" turns it off, "*name" opens in a new tab instead.
 //
 // The attachment form is a bit different on Wikidot. No classes on links
 // and images, and the viewer links go to medium.jpg instead of the file.
@@ -89,8 +89,13 @@ func (p *parser) galleryListItem(line, size string, viewer bool) string {
 		return ""
 	}
 	name, opts := m[1], leadingOptions(m[2])
+	target := ""
+	if n, ok := strings.CutPrefix(name, "*"); ok {
+		name, target = n, "_blank"
+	}
 	var href, src string
 	if strings.Contains(name, "://") {
+		// link= is ignored for URLs
 		href, src = name, name
 	} else {
 		file := name
@@ -98,10 +103,21 @@ func (p *parser) galleryListItem(line, size string, viewer bool) string {
 			file = p.opts.Page.FullName + "/" + name
 		}
 		href, src = galleryFile(strings.TrimPrefix(file, "/"), size)
+		if link, ok := opts["link"]; ok {
+			if l, ok := strings.CutPrefix(link, "*"); ok {
+				link, target = l, "_blank"
+			}
+			href = strings.ReplaceAll(link, " ", "%20")
+		}
 	}
-	a := `<a href="` + specialChars(href) + `" class="with-lb"`
-	if viewer {
-		a += dataAttr("gallery-view")
+	a := `<a href="` + specialChars(href) + `"`
+	if target != "" {
+		a += ` target="` + target + `"`
+	} else {
+		a += ` class="with-lb"`
+		if viewer {
+			a += dataAttr("gallery-view")
+		}
 	}
 	return galleryItemHTML(size, a+`><img src="`+specialChars(src)+`" alt="`+specialChars(opts["alt"])+
 		`" class="gallery-image-size-`+size+`" /></a>`)

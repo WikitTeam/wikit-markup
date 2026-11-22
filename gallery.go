@@ -136,7 +136,6 @@ func galleryItemHTML(size, link string) string {
 }
 
 func (p *parser) galleryBox(items []string) string {
-	p.galleries++
 	n := p.galleries
 	return "\n\n" + p.addToken(blockHTML(`<div class="gallery-box" id="gallery-box-`+strconv.Itoa(n)+`"`+dataAttr("gallery")+">\n"+
 		strings.Join(items, "\n")+"\n</div>")) + "\n\n"

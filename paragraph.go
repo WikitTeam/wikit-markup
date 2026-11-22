@@ -36,9 +36,9 @@ type blockToken interface {
 }
 
 // like blockToken but only counts at the start of the line ([[a_]])
-type lineStartBlock string
+type leadingBlock string
 
-func (l lineStartBlock) html(*parser) string { return string(l) }
+func (l leadingBlock) html(*parser) string { return string(l) }
 
 func phpTrim(s string) string {
 	return strings.Trim(s, " \t\n\r\x00\x0b")
@@ -51,7 +51,7 @@ func paragraphRule(p *parser) {
 			return ""
 		}
 		if t, ok := p.leadingToken(m); ok {
-			if _, isLeading := t.(lineStartBlock); isLeading {
+			if _, isLeading := t.(leadingBlock); isLeading {
 				return m
 			}
 		}

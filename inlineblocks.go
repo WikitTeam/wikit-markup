@@ -16,7 +16,7 @@ func spanRule(p *parser) {
 	p.replaceNested(spanPattern, func(m *nestedMatch) string {
 		open := "<span" + attrString(parseAttrs("span", m.head[2])) + ">"
 		if m.head[1] == "_" {
-			return p.addToken(lineStartBlock(open)) + strings.Trim(m.body, "\n") + p.addToken(literal("</span>"))
+			return p.addToken(leadingBlock(open)) + strings.Trim(m.body, "\n") + p.addToken(literal("</span>"))
 		}
 		return p.addToken(literal(open)) + m.body + p.addToken(literal("</span>"))
 	})

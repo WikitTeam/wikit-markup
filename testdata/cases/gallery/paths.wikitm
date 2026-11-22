@@ -1,0 +1,12 @@
+[[gallery]]
+: /p/a.jpg
+: p/q/a.jpg
+: a b.jpg
+: a.png
+: a
+: a.pdf
+: a<b>.jpg
+: b&c.jpg
+: x.jpg alt="<&>"
+: [[span]]a.jpg[[/span]]
+[[/gallery]]

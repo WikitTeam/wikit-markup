@@ -1,0 +1,23 @@
+[[gallery viewer="no"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery viewer="false"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery viewer="yes"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery viewer="No"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery viewer="0"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery viewer=""]]
+: a.jpg
+[[/gallery]]

@@ -1,0 +1,35 @@
+[[gallery]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="square"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="thumbnail"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="small"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="medium"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="original"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="large"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size="Medium"]]
+: a.jpg
+[[/gallery]]
+
+[[gallery size=medium]]
+: a.jpg
+[[/gallery]]

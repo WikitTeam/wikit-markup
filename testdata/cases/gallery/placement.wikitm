@@ -1,0 +1,18 @@
+text
+[[GALLERY]]
+: a.jpg
+[[/GALLERY]]
+text after
+
+[[div]]
+[[gallery]]
+: b.jpg
+[[/gallery]]
+[[/div]]
+
+[[gallery]]
+: c.jpg
+[[/gallery]]
+[[gallery]]
+: d.jpg
+[[/gallery]]

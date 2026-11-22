@@ -1,0 +1,7 @@
+[[gallery]]
+: http://x.com/a.png alt="A" link="b"
+: ftp://x/a.png
+: HTTP://x/a.png
+: //x.com/a.jpg
+: http://x.com/a b.jpg
+[[/gallery]]

@@ -1,0 +1,6 @@
+[[gallery]]
+: *a.jpg
+: *http://x.com/a.png
+: **b.jpg
+: **a.jpg**
+[[/gallery]]

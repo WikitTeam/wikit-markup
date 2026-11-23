@@ -89,7 +89,7 @@ func TestCases(t *testing.T) {
 
 	var passing []string
 	for _, c := range cases {
-		got := normalize.HTML(Options{}.Render(c.source))
+		got := normalize.HTML(caseOptions().Render(c.source))
 		want := normalize.HTML(c.want)
 		if got == want {
 			passing = append(passing, c.name)

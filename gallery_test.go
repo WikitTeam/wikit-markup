@@ -69,3 +69,24 @@ func TestGalleryIDs(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestGalleryScriptLinks(t *testing.T) {
+	tests := []struct {
+		source string
+		want   string
+	}{
+		{"[[gallery]]\n: x.png link=\"javascript:alert(1)\"\n[[/gallery]]", `href="/local--files/x.png"`},
+		{"[[gallery]]\n: x.png link=\"*javascript://%0aalert(1)\"\n[[/gallery]]", `href="/local--files/x.png"`},
+		{"[[gallery]]\n: x.png link=\"https://example.org/\"\n[[/gallery]]", `href="https://example.org/"`},
+	}
+	for _, tt := range tests {
+		got := Render(tt.source)
+		if !strings.Contains(got, tt.want) || strings.Contains(strings.ToLower(got), "script:") {
+			t.Errorf("Render(%q) = %q, want %s and no script link", tt.source, got, tt.want)
+		}
+	}
+	got := Render("[[gallery]]\n: javascript://%0aalert(1)\n: https://example.org/a.png\n[[/gallery]]")
+	if strings.Contains(got, "javascript") || !strings.Contains(got, `href="https://example.org/a.png"`) {
+		t.Errorf("Render = %q, want only the https item", got)
+	}
+}

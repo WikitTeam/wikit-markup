@@ -33,7 +33,9 @@ func galleryRule(p *parser) {
 		size, viewer := p.galleryOptions(m[1])
 		var items []string
 		for _, line := range strings.Split(strings.TrimSuffix(m[2], "\n"), "\n") {
-			items = append(items, p.galleryListItem(line, size, viewer))
+			if item := p.galleryListItem(line, size, viewer); item != "" {
+				items = append(items, item)
+			}
 		}
 		return p.galleryBox(items)
 	})
@@ -95,7 +97,11 @@ func (p *parser) galleryListItem(line, size string, viewer bool) string {
 	}
 	var href, src string
 	if strings.Contains(name, "://") {
-		// link= is ignored for URLs
+		// link= is ignored for URLs. Only web ones, "javascript://" isn't
+		// an item
+		if !imageLinkURL.MatchString(strings.ToLower(name)) {
+			return ""
+		}
 		href, src = name, name
 	} else {
 		file := name
@@ -104,10 +110,14 @@ func (p *parser) galleryListItem(line, size string, viewer bool) string {
 		}
 		href, src = galleryFile(strings.TrimPrefix(file, "/"), size)
 		if link, ok := opts["link"]; ok {
-			if l, ok := strings.CutPrefix(link, "*"); ok {
-				link, target = l, "_blank"
+			l, star := strings.CutPrefix(link, "*")
+			// a bad link is dropped, the item links its file
+			if galleryLinkOK(l) {
+				href = strings.ReplaceAll(l, " ", "%20")
+				if star {
+					target = "_blank"
+				}
 			}
-			href = strings.ReplaceAll(link, " ", "%20")
 		}
 	}
 	a := `<a href="` + specialChars(href) + `"`
@@ -121,6 +131,14 @@ func (p *parser) galleryListItem(line, size string, viewer bool) string {
 	}
 	return galleryItemHTML(size, a+`><img src="`+specialChars(src)+`" alt="`+specialChars(opts["alt"])+
 		`" class="gallery-image-size-`+size+`" /></a>`)
+}
+
+func galleryLinkOK(link string) bool {
+	if strings.Contains(link, "://") {
+		return imageLinkURL.MatchString(strings.ToLower(link))
+	}
+	s := strings.ToLower(strings.TrimSpace(link))
+	return !strings.HasPrefix(s, "javascript:") && !strings.HasPrefix(s, "vbscript:") && !strings.HasPrefix(s, "data:")
 }
 
 func galleryFile(file, size string) (href, src string) {

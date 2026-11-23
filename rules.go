@@ -26,6 +26,8 @@ var rules = []ruleEntry{
 	{cleanSourceRule, always},
 	{escapeMarkersRule, always},
 	{codeRule, bracketBlock},
+	// before raw/modules/conditions/comments, it needs the untouched source
+	{htmlRule, bracketBlock},
 	{rawEntitiesRule, always},
 	{rawRule, always},
 	{backquoteRawRule, always},
@@ -33,7 +35,6 @@ var rules = []ruleEntry{
 	{iftagsRule, bracketBlock},
 	{commentRule, always},
 	{functionsRule, bracketBlock},
-	{htmlRule, bracketBlock},
 	{iframeRule, bracketBlock},
 	{dateRule, bracketBlock},
 	{joinLinesRule, always},

@@ -32,9 +32,11 @@ var rules = []ruleEntry{
 	{rawRule, always},
 	{backquoteRawRule, always},
 	{moduleRule, pageSyntax},
+	// before [[iftags]] on Wikidot, components do stuff like
+	// [[iftags [[#ifexpr {$x} == (true) | - ]]]]
+	{functionsRule, bracketBlock},
 	{iftagsRule, bracketBlock},
 	{commentRule, always},
-	{functionsRule, bracketBlock},
 	{iframeRule, bracketBlock},
 	{dateRule, bracketBlock},
 	{joinLinesRule, always},

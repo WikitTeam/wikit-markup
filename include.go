@@ -2,7 +2,9 @@ package wikitm
 
 import "strings"
 
-// max include depth
+// A saved Wikidot page that includes itself shows 10 copies (the editor
+// preview stops at 5). Include yourself twice and it doubles each round,
+// 1024 copies by the end.
 const defaultIncludeDepth = 10
 
 // Depth alone doesn't stop the blowup above, hence a size cap too.

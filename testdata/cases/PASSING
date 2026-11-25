@@ -150,6 +150,7 @@ collapsible/c-unclosed
 collapsible/c-unquoted
 collapsible/c-upper
 collapsible/defaults
+collapsible/duplicate-show
 collapsible/hide-both
 collapsible/hide-bottom
 collapsible/hide-neither
@@ -293,6 +294,7 @@ cross/url-bold
 date/ago
 date/agohover
 date/day
+date/duplicate-format
 date/iso
 date/offset
 date/slash
@@ -456,6 +458,7 @@ heading/two-spaces
 heading/with-break
 image/aligns
 image/attachment
+image/duplicate-alt
 image/inline
 image/link-new-tab
 image/link

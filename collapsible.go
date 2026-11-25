@@ -8,13 +8,11 @@ import (
 // keeps case. Wikidot wants hideLocation, parseAttrs would lowercase it
 var rawAttr = regexp.MustCompile(`([A-Za-z][A-Za-z0-9_-]*)="((?:[^"\\]|\\.)*)"`)
 
-// block options like show="..."
+// block options like show="...". Last one wins if repeated.
 func options(s string) map[string]string {
 	opts := map[string]string{}
 	for _, m := range rawAttr.FindAllStringSubmatch(s, -1) {
-		if _, seen := opts[m[1]]; !seen {
-			opts[m[1]] = unquote(m[2])
-		}
+		opts[m[1]] = unquote(m[2])
 	}
 	return opts
 }

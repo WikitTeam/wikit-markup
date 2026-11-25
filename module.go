@@ -200,7 +200,7 @@ func (p *parser) moduleToken(name, params, body string) string {
 func parseModuleParams(s string) map[string]string {
 	params := map[string]string{}
 	for _, m := range moduleParam.FindAllStringSubmatch(s, -1) {
-		params[m[1]] = unquote(m[2])
+		params[m[1]] = unescapeQuotes(m[2])
 	}
 	return params
 }

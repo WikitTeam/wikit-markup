@@ -12,7 +12,7 @@ var rawAttr = regexp.MustCompile(`([A-Za-z][A-Za-z0-9_-]*)="((?:[^"\\]|\\.)*)"`)
 func options(s string) map[string]string {
 	opts := map[string]string{}
 	for _, m := range rawAttr.FindAllStringSubmatch(s, -1) {
-		opts[m[1]] = unquote(m[2])
+		opts[m[1]] = unescapeQuotes(m[2])
 	}
 	return opts
 }

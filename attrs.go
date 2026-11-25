@@ -140,7 +140,7 @@ func parseAttrs(tag, s string) []attr {
 			order = append(order, key)
 		}
 		// newlines in values become spaces
-		vals[key] = strings.ReplaceAll(unquote(m[1]), "\n", " ")
+		vals[key] = strings.ReplaceAll(unescapeQuotes(m[1]), "\n", " ")
 	}
 	var out []attr
 	for _, key := range order {
@@ -168,7 +168,7 @@ func filterAttr(tag, key, val string) (string, bool) {
 	return check(val)
 }
 
-func unquote(s string) string {
+func unescapeQuotes(s string) string {
 	if !strings.Contains(s, `\`) {
 		return s
 	}

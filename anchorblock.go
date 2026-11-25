@@ -22,7 +22,7 @@ func anchorBlockRule(p *parser) {
 		href := ""
 		for _, kv := range attrPairs(m.head[2]) {
 			if kv[0] == "href" {
-				href = unquote(kv[1])
+				href = unescapeQuotes(kv[1])
 			}
 		}
 		link, newTab := anchorHref(href)

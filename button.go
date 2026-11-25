@@ -45,7 +45,7 @@ func leadingOptions(s string) map[string]string {
 		if m == nil {
 			return opts
 		}
-		opts[m[1]] = unquote(m[2])
+		opts[m[1]] = unescapeQuotes(m[2])
 		s = s[len(m[0]):]
 	}
 }

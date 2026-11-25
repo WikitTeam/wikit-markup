@@ -117,5 +117,5 @@ func (c bibcite) html(p *parser) string {
 	}
 	id := strconv.Itoa(item)
 	return `<a href="javascript:;" class="bibcite" id="bibcite-` + id + "-" + strconv.Itoa(c.n) +
-		`"` + dataAttr("bibcite") + `>` + id + "</a>"
+		`" onclick="` + scrollCall("bibitem-"+id) + `"` + dataAttr("bibcite") + `>` + id + "</a>"
 }

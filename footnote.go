@@ -14,7 +14,7 @@ func footnoteRule(p *parser) {
 		p.footnotes = append(p.footnotes, phpTrim(m[1]))
 		n := strconv.Itoa(len(p.footnotes))
 		return p.addToken(literal(`<sup class="footnoteref"><a id="footnoteref-` + n +
-			`" href="javascript:;" class="footnoteref"` + dataAttr("footnote-ref") + `>` + n + "</a></sup>"))
+			`" href="javascript:;" class="footnoteref" onclick="` + scrollCall("footnote-"+n) + `"` + dataAttr("footnote-ref") + `>` + n + "</a></sup>"))
 	})
 }
 
@@ -53,7 +53,7 @@ func footnoteBlockRule(p *parser) {
 		for i, text := range p.footnotes {
 			n := strconv.Itoa(i + 1)
 			b.WriteString(p.addToken(blockHTML(`<div class="footnote-footer" id="footnote-` + n +
-				`"><a href="javascript:;"` + dataAttr("footnote-back") + `>` + n + "</a>. ")))
+				`"><a href="javascript:;" onclick="` + scrollCall("footnoteref-"+n) + `"` + dataAttr("footnote-back") + `>` + n + "</a>. ")))
 			b.WriteString(text + "\n\n")
 			b.WriteString(p.addToken(blockHTML("</div>")))
 		}

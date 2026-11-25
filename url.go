@@ -140,6 +140,6 @@ func interwikiRule(p *parser) {
 type interwikiLink struct{ href, text string }
 
 func (l interwikiLink) html(*parser) string {
-	return `<a href="` + escaper.Replace(l.href) + `" target="_blank">` +
+	return `<a href="` + escaper.Replace(l.href) + `" target="_blank" onclick="window.open(this.href, '_blank'); return false;">` +
 		escaper.Replace(l.text) + "</a>"
 }

@@ -33,9 +33,9 @@ func tocRule(p *parser) {
 		case "f>":
 			open += ` class="floatright"`
 		}
-		open += `><div id="toc-action-bar"><a href="javascript:;"` + dataAttr("toc-fold") + `>` +
+		open += `><div id="toc-action-bar"><a href="javascript:;" onclick="WIKITM.page.listeners.foldToc(event)"` + dataAttr("toc-fold") + `>` +
 			escaper.Replace(p.msg("toc-close")) +
-			`</a><a style="display: none" href="javascript:;"` + dataAttr("toc-unfold") + `>` +
+			`</a><a style="display: none" href="javascript:;" onclick="WIKITM.page.listeners.unfoldToc(event)"` + dataAttr("toc-unfold") + `>` +
 			escaper.Replace(p.msg("toc-open")) + `</a></div>` +
 			`<div class="title">` + escaper.Replace(p.msg("table-of-contents")) + `</div><div id="toc-list">`
 		out := p.addToken(blockHTML(open))

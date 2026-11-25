@@ -48,10 +48,10 @@ func anchorHref(href string) (out string, newTab bool) {
 	href = phpTrim(href)
 	star := strings.HasPrefix(href, "*")
 	href = strings.TrimPrefix(href, "*")
-	newTab = star && (looksLikeURL(href) || strings.HasPrefix(href, "#") || strings.HasPrefix(href, "/"))
+	newTab = star && (isURL(href) || strings.HasPrefix(href, "#") || strings.HasPrefix(href, "/"))
 	switch {
 	case href == "javascript:;" && !star:
-	case looksLikeURL(href), strings.HasPrefix(href, "#"):
+	case isURL(href), strings.HasPrefix(href, "#"):
 	case strings.Contains(href, ":"):
 		href = unixName(href)
 	}

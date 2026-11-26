@@ -152,7 +152,7 @@ func parseAttrs(tag, s string) []attr {
 }
 
 func filterAttr(tag, key, val string) (string, bool) {
-	if val == "" {
+	if val == "" || reservedAttr(key) {
 		return "", false
 	}
 	check, ok := commonAttrs[key]

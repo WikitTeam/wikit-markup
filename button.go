@@ -110,7 +110,7 @@ func buttonRule(p *parser) {
 			out += ` style="` + style + `"`
 		}
 		out += ` href="javascript:;" onclick="WIKITM.page.listeners.` + call + "(" + escaper.Replace(args) + `)"` +
-			` data-button-type="` + kind + `"` + dataAttr("button") + ">" + label + "</a>"
+			` data-button-type="` + kind + `"` + hookAttr("button") + ">" + label + "</a>"
 		return p.addToken(literal(out))
 	})
 }

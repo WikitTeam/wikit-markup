@@ -64,7 +64,7 @@ func galleryRule(p *parser) {
 			}
 			a := `<a href="` + specialChars(href) + `"`
 			if viewer {
-				a += dataAttr("gallery-view")
+				a += hookAttr("gallery-view")
 			}
 			items = append(items, galleryItemHTML(size, a+`><img src="`+specialChars(src)+`" alt="" /></a>`))
 		}
@@ -126,7 +126,7 @@ func (p *parser) galleryListItem(line, size string, viewer bool) string {
 	} else {
 		a += ` class="with-lb"`
 		if viewer {
-			a += dataAttr("gallery-view")
+			a += hookAttr("gallery-view")
 		}
 	}
 	return galleryItemHTML(size, a+`><img src="`+specialChars(src)+`" alt="`+specialChars(opts["alt"])+
@@ -156,6 +156,6 @@ func galleryItemHTML(size, link string) string {
 func (p *parser) galleryBox(items []string) string {
 	n := p.galleries
 	p.galleries++
-	return "\n\n" + p.addToken(blockHTML(`<div class="gallery-box" id="gallery-box-`+strconv.Itoa(n)+`"`+dataAttr("gallery")+">\n"+
+	return "\n\n" + p.addToken(blockHTML(`<div class="gallery-box" id="gallery-box-`+strconv.Itoa(n)+`"`+hookAttr("gallery")+">\n"+
 		strings.Join(items, "\n")+"\n</div>")) + "\n\n"
 }

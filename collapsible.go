@@ -70,6 +70,6 @@ func collapsibleRule(p *parser) {
 }
 
 func collapsibleLink(text, hook string) string {
-	return `<a class="collapsible-block-link" href="javascript:;"` + dataAttr(hook) + `>` +
+	return `<a class="collapsible-block-link" href="javascript:;"` + hookAttr(hook) + `>` +
 		strings.ReplaceAll(escaper.Replace(text), " ", "&nbsp;") + "</a>"
 }

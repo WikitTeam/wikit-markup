@@ -106,7 +106,7 @@ func (p *parser) tabviewTokens(tabs []tab, source string) string {
 		if k == 0 {
 			class = ` class="selected"`
 		}
-		nav.WriteString(`<li` + class + `><a href="javascript:;"` + dataAttr("tab") + `><em>` + escaper.Replace(title) + `</em></a></li>`)
+		nav.WriteString(`<li` + class + `><a href="javascript:;"` + hookAttr("tab") + `><em>` + escaper.Replace(title) + `</em></a></li>`)
 	}
 	nav.WriteString(`</ul><div class="yui-content">`)
 	var b strings.Builder

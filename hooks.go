@@ -9,7 +9,7 @@ import "strings"
 // collapsible-unfold collapsible-fold tab
 const hookKey = "data-wikitm"
 
-func dataAttr(hook string) string {
+func hookAttr(hook string) string {
 	return " " + hookKey + `="` + hook + `"`
 }
 

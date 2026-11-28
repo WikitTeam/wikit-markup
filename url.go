@@ -13,7 +13,9 @@ const (
 )
 
 var (
-	// bare url
+	// Bare URL in text, not preceded by a letter. A * in front means new
+	// tab, that's why "**https://x**" turns into "*" + link + "**" on
+	// Wikidot. Trailing . or , isn't part of the URL.
 	bareURL = regexp.MustCompile(`(^|[^A-Za-z])(\*)?(` + urlScheme + urlPath +
 		`[^ \t\n/"'` + string(tokenMark) + `]*[A-Za-z%0-9/?=&~_])`)
 

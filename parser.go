@@ -29,6 +29,9 @@ type parser struct {
 	bibItems   map[string]int // the number of each bibliography label
 	bibcites   int            // citations so far, for their ids
 
+	equationCount int            // [[math]] blocks so far
+	equations     map[string]int // the number of each equation label
+
 	// Options.Collect, keep every branch
 	collect bool
 	// for Result

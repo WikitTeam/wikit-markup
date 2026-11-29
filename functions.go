@@ -25,6 +25,9 @@ var (
 // would grab "[[#if 1 | a ]]" and make "[<a href="#if">1 | a</a> ]".
 func functionsRule(p *parser) {
 	p.src = exprTag.ReplaceAllStringFunc(p.src, func(m string) string {
+		if p.opts.Context == MessageContext {
+			return p.addToken(literal(escaper.Replace(m)))
+		}
 		g := exprTag.FindStringSubmatch(m)
 		if g[1] != "expr" {
 			return ""
@@ -32,6 +35,9 @@ func functionsRule(p *parser) {
 		return evalExpr(g[2])
 	})
 	p.src = ifexprTag.ReplaceAllStringFunc(p.src, func(m string) string {
+		if p.opts.Context == MessageContext {
+			return p.addToken(literal(escaper.Replace(m)))
+		}
 		g := ifexprTag.FindStringSubmatch(m)
 		if g[1] != "ifexpr" {
 			return ""
@@ -50,6 +56,9 @@ func functionsRule(p *parser) {
 		return els
 	})
 	p.src = ifTag.ReplaceAllStringFunc(p.src, func(m string) string {
+		if p.opts.Context == MessageContext {
+			return p.addToken(literal(escaper.Replace(m)))
+		}
 		g := ifTag.FindStringSubmatch(m)
 		if g[1] != "if" {
 			return ""

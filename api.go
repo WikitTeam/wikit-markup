@@ -10,8 +10,9 @@ type Context int
 const (
 	// PageContext is a normal page, everything works.
 	PageContext Context = iota
-	// MessageContext is a forum post. [[include]], [[module]] and [[toc]]
-	// stay as plain text.
+	// MessageContext is a forum post. [[include]], [[module]], [[toc]], math
+	// and the [[#if]] family stay as plain text. "page/file.png" works. A
+	// bare "file.png" only works if Page.FullName says whose files to use.
 	MessageContext
 	// InlineContext is for short bits like a user profile. No [[...]] blocks,
 	// just formatting, lists and links.
@@ -94,7 +95,7 @@ func (r recordedBlock) html(p *parser) string {
 func (p *parser) skips(k ruleKind) bool {
 	switch p.opts.Context {
 	case MessageContext:
-		return k == pageSyntax
+		return k == pageSyntax || k == pageBlock
 	case InlineContext:
 		return k != always
 	}

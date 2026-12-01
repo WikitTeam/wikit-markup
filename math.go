@@ -15,7 +15,7 @@ var (
 )
 
 // mathRule numbers equations in order, the label is for [[eref]]. Same HTML
-// shape as Wikidot, the tex goes in as is for now.
+// shape as Wikidot but we do MathML on the server instead of MathJax.
 // type="eqnarray" aligns on "&".
 func mathRule(p *parser) {
 	p.replace(mathBlock, func(m []string) string {
@@ -30,14 +30,14 @@ func mathRule(p *parser) {
 			tex = `\begin{eqnarray}` + tex + `\end{eqnarray}`
 		}
 		return "\n\n" + p.addToken(blockHTML(`<span class="equation-number">(`+n+`)</span>`+"\n"+
-			`<div class="math-equation" id="equation-`+n+`">`+escaper.Replace(tex)+"</div>")) + "\n\n"
+			`<div class="math-equation" id="equation-`+n+`">`+p.deferHTML(texToMathML(tex, true))+"</div>")) + "\n\n"
 	})
 }
 
 func inlineMathRule(p *parser) {
 	p.replace(inlineMath, func(m []string) string {
 		return p.addToken(literal(`<span class="math-inline">` +
-			escaper.Replace(phpTrim(m[1])) + "</span>"))
+			p.deferHTML(texToMathML(phpTrim(m[1]), false)) + "</span>"))
 	})
 }
 

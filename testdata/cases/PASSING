@@ -741,7 +741,10 @@ list/ulx-s
 list/ulx-t
 list/ulx-u
 list/ulx-v
+math/block
 math/eref-missing
+math/inline
+math/unnamed
 misc/bibcite-before
 misc/bibcite-missing
 misc/bibliography-title

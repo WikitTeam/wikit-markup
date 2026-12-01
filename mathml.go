@@ -460,6 +460,11 @@ func (p *texParser) command(name string) (string, int) {
 			size = "2.470em"
 		}
 		return p.delimiter(`minsize="` + size + `" maxsize="` + size + `"`), atomPlain
+	case "begin":
+		return p.environment(strings.TrimSpace(p.rawArg())), atomPlain
+	case "end":
+		p.rawArg()
+		return "", atomPlain
 	case "operatorname":
 		name := strings.TrimSpace(p.rawArg())
 		return "<mi>" + escaper.Replace(name) + "</mi>", atomFunction
@@ -528,6 +533,108 @@ func (p *texParser) fenced() string {
 		closing = p.delimiter(`stretchy="true"`)
 	}
 	return mrow(open + strings.Join(nodes, "") + closing)
+}
+
+func (p *texParser) environment(name string) string {
+	switch strings.TrimSuffix(name, "*") {
+	case "equation", "multline", "displaymath", "math":
+		p.depth++
+		nodes := p.list(func(t texToken) bool { return t.kind == 'c' && t.text == "end" })
+		p.depth--
+		if p.isCommand("end") {
+			p.i++
+			p.rawArg()
+		}
+		return p.row(nodes)
+	}
+	align := "center"
+	switch strings.TrimSuffix(name, "*") {
+	case "align", "aligned", "split", "alignat", "alignedat", "flalign":
+		align = "right left"
+	case "eqnarray":
+		align = "right center left"
+	case "cases", "dcases":
+		align = "left left"
+	case "array", "subarray":
+		var cols []string
+		for _, c := range p.rawArg() {
+			switch c {
+			case 'l':
+				cols = append(cols, "left")
+			case 'r':
+				cols = append(cols, "right")
+			case 'c':
+				cols = append(cols, "center")
+			}
+		}
+		if len(cols) > 0 {
+			align = strings.Join(cols, " ")
+		}
+	}
+	table := p.table(align)
+	switch strings.TrimSuffix(name, "*") {
+	case "pmatrix":
+		return `<mrow><mo>(</mo>` + table + `<mo>)</mo></mrow>`
+	case "bmatrix":
+		return `<mrow><mo>[</mo>` + table + `<mo>]</mo></mrow>`
+	case "Bmatrix":
+		return `<mrow><mo>{</mo>` + table + `<mo>}</mo></mrow>`
+	case "vmatrix":
+		return `<mrow><mo>|</mo>` + table + `<mo>|</mo></mrow>`
+	case "Vmatrix":
+		return `<mrow><mo>‖</mo>` + table + `<mo>‖</mo></mrow>`
+	case "cases", "dcases":
+		return `<mrow><mo>{</mo>` + table + `</mrow>`
+	}
+	return table
+}
+
+func (p *texParser) table(align string) string {
+	if p.depth >= maxTeXDepth {
+		return "<mrow></mrow>"
+	}
+	p.depth++
+	defer func() { p.depth-- }()
+	stop := func(t texToken) bool {
+		return t.kind == '&' || t.kind == 'c' && (t.text == "\\" || t.text == "cr" || t.text == "end")
+	}
+	var rows [][]string
+	cells := []string{}
+	for {
+		cells = append(cells, p.row(p.list(stop)))
+		t, ok := p.peek()
+		if !ok || t.kind == '}' {
+			rows = append(rows, cells)
+			break
+		}
+		p.i++
+		if t.kind == '&' {
+			continue
+		}
+		if t.text == "end" {
+			p.rawArg()
+			rows = append(rows, cells)
+			break
+		}
+		p.optArg() // \\[2pt]
+		rows = append(rows, cells)
+		cells = []string{}
+	}
+	// trailing \\ leaves an empty row, drop it
+	if last := rows[len(rows)-1]; len(rows) > 1 && len(last) == 1 && last[0] == "<mrow></mrow>" {
+		rows = rows[:len(rows)-1]
+	}
+	var b strings.Builder
+	b.WriteString(`<mtable columnalign="` + align + `">`)
+	for _, r := range rows {
+		b.WriteString("<mtr>")
+		for _, c := range r {
+			b.WriteString("<mtd>" + c + "</mtd>")
+		}
+		b.WriteString("</mtr>")
+	}
+	b.WriteString("</mtable>")
+	return b.String()
 }
 
 func texFunctionName(name string) string {

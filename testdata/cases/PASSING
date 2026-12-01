@@ -763,6 +763,7 @@ misc/footnote-in-heading
 misc/iframe-attrs
 misc/image-attrs
 misc/image-body
+misc/math-type
 misc/note-inline
 misc/note
 misc/table-columns

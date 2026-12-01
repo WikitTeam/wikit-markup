@@ -379,7 +379,7 @@ func (p *texParser) atom() (string, int) {
 	return operator(t.text), atomPlain
 }
 
-// brackets don't stretch
+// Brackets don't stretch here, \left/\right handle that.
 func operator(s string) string {
 	switch s {
 	case "-":
@@ -446,6 +446,20 @@ func (p *texParser) command(name string) (string, int) {
 			return "<mroot>" + p.arg() + index + "</mroot>", atomPlain
 		}
 		return "<msqrt>" + p.arg() + "</msqrt>", atomPlain
+	case "left":
+		return p.fenced(), atomPlain
+	case "right", "middle":
+		// \right without \left, show the delimiter as is
+		return p.delimiter(`stretchy="true"`), atomPlain
+	case "big", "Big", "bigg", "Bigg", "bigl", "Bigl", "biggl", "Biggl",
+		"bigr", "Bigr", "biggr", "Biggr", "bigm", "Bigm", "biggm", "Biggm":
+		size := map[byte]string{'b': "1.2em", 'B': "1.623em"}[name[0]]
+		if strings.HasPrefix(name, "bigg") {
+			size = "2.047em"
+		} else if strings.HasPrefix(name, "Bigg") {
+			size = "2.470em"
+		}
+		return p.delimiter(`minsize="` + size + `" maxsize="` + size + `"`), atomPlain
 	case "operatorname":
 		name := strings.TrimSpace(p.rawArg())
 		return "<mi>" + escaper.Replace(name) + "</mi>", atomFunction
@@ -461,6 +475,59 @@ func (p *texParser) command(name string) (string, int) {
 		return "", atomPlain
 	}
 	return `<merror><mtext>\` + escaper.Replace(name) + "</mtext></merror>", atomPlain
+}
+
+func (p *texParser) delimiter(attrs string) string {
+	d := p.delimiterChar()
+	if d == "" {
+		return ""
+	}
+	return `<mo fence="true" ` + attrs + ">" + escaper.Replace(d) + "</mo>"
+}
+
+// "." means no delimiter
+func (p *texParser) delimiterChar() string {
+	t, ok := p.peek()
+	if !ok {
+		return ""
+	}
+	p.i++
+	switch t.kind {
+	case 'o':
+		if t.text == "." {
+			return ""
+		}
+		return t.text
+	case 'c':
+		if s, ok := texDelimiters[t.text]; ok {
+			return s
+		}
+		if s, ok := texSymbols[t.text]; ok {
+			return s
+		}
+	case 'n':
+		if t.text == "." {
+			return ""
+		}
+	}
+	p.i--
+	return ""
+}
+
+func (p *texParser) fenced() string {
+	open := p.delimiter(`stretchy="true"`)
+	if p.depth >= maxTeXDepth {
+		return open
+	}
+	p.depth++
+	nodes := p.list(func(t texToken) bool { return t.kind == 'c' && t.text == "right" })
+	p.depth--
+	closing := ""
+	if p.isCommand("right") {
+		p.i++
+		closing = p.delimiter(`stretchy="true"`)
+	}
+	return mrow(open + strings.Join(nodes, "") + closing)
 }
 
 func texFunctionName(name string) string {

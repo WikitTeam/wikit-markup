@@ -94,7 +94,7 @@ func lexTeX(s string) []texToken {
 func isASCIILetter(c byte) bool { return 'a' <= c && c <= 'z' || 'A' <= c && c <= 'Z' }
 
 // nesting deeper than this is an error
-const maxTeXDepth = 100
+const maxTeXDepth = 50
 
 type texParser struct {
 	src     string

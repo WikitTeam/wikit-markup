@@ -102,6 +102,7 @@ type texParser struct {
 	i       int
 	depth   int
 	display bool
+	font    string // mathvariant for letters and digits: "", "normal", "bold", ...
 }
 
 // atom kinds, decide where scripts go
@@ -256,7 +257,7 @@ func (p *texParser) arg() string {
 	if t.kind == 'n' && len(t.text) > 1 {
 		// One digit per argument, \frac12 is 1/2
 		p.toks[p.i].text, p.toks[p.i].pos = t.text[1:], t.pos+1
-		return "<mn>" + escaper.Replace(t.text[:1]) + "</mn>"
+		return "<mn>" + p.styled(t.text[:1]) + "</mn>"
 	}
 	before := p.i
 	node, _ := p.atom()
@@ -353,10 +354,10 @@ func (p *texParser) atom() (string, int) {
 		return p.group(), atomPlain
 	case 'n':
 		p.i++
-		return "<mn>" + escaper.Replace(t.text) + "</mn>", atomPlain
+		return "<mn>" + p.styled(t.text) + "</mn>", atomPlain
 	case 'l':
 		p.i++
-		return "<mi>" + escaper.Replace(t.text) + "</mi>", atomPlain
+		return p.letter(t.text), atomPlain
 	case '~':
 		p.i++
 		return "<mtext>&#160;</mtext>", atomPlain
@@ -377,6 +378,27 @@ func (p *texParser) atom() (string, int) {
 	}
 	p.i++
 	return operator(t.text), atomPlain
+}
+
+func (p *texParser) letter(s string) string {
+	switch p.font {
+	case "":
+		return "<mi>" + escaper.Replace(s) + "</mi>"
+	case "normal":
+		return `<mi mathvariant="normal">` + escaper.Replace(s) + "</mi>"
+	}
+	return "<mi>" + p.styled(s) + "</mi>"
+}
+
+func (p *texParser) styled(s string) string {
+	if p.font == "" || p.font == "normal" {
+		return escaper.Replace(s)
+	}
+	var b strings.Builder
+	for _, r := range s {
+		b.WriteString(escaper.Replace(mathAlpha(r, p.font)))
+	}
+	return b.String()
 }
 
 // Brackets don't stretch here, \left/\right handle that.
@@ -424,6 +446,32 @@ func (p *texParser) command(name string) (string, int) {
 	}
 	if w, ok := texSpaces[name]; ok {
 		return `<mspace width="` + w + `"></mspace>`, atomPlain
+	}
+	if f, ok := texFonts[name]; ok {
+		saved := p.font
+		p.font = f
+		node := p.arg()
+		p.font = saved
+		return node, atomPlain
+	}
+	if v, ok := texTextFonts[name]; ok {
+		text := strings.NewReplacer("{", "", "}", "", `\ `, " ", `\{`, "{", `\}`, "}").Replace(p.rawArg())
+		attr := ""
+		if v != "" {
+			attr = ` mathvariant="` + v + `"`
+		}
+		return "<mtext" + attr + ">" + escaper.Replace(text) + "</mtext>", atomPlain
+	}
+	if a, ok := texAccents[name]; ok {
+		body := p.arg()
+		if a.under {
+			return "<munder accentunder=\"true\">" + body + "<mo>" + a.mark + "</mo></munder>", atomPlain
+		}
+		stretch := ""
+		if !a.wide {
+			stretch = ` stretchy="false"`
+		}
+		return "<mover accent=\"true\">" + body + "<mo" + stretch + ">" + a.mark + "</mo></mover>", atomPlain
 	}
 	switch name {
 	case "frac", "dfrac", "tfrac", "cfrac":
@@ -647,6 +695,44 @@ func texFunctionName(name string) string {
 	return name
 }
 
+func mathAlpha(r rune, font string) string {
+	type start struct{ upper, lower, digit rune }
+	starts := map[string]start{
+		"bold":          {0x1D400, 0x1D41A, 0x1D7CE},
+		"italic":        {0x1D434, 0x1D44E, 0},
+		"bold-italic":   {0x1D468, 0x1D482, 0x1D7CE},
+		"script":        {0x1D49C, 0x1D4B6, 0},
+		"fraktur":       {0x1D504, 0x1D51E, 0},
+		"double-struck": {0x1D538, 0x1D552, 0x1D7D8},
+		"sans-serif":    {0x1D5A0, 0x1D5BA, 0x1D7E2},
+		"monospace":     {0x1D670, 0x1D68A, 0x1D7F6},
+	}
+	// Unicode had these before the math alphanumerics block, the block has
+	// holes where they would be
+	holes := map[string]map[rune]rune{
+		"italic":        {'h': 0x210E},
+		"script":        {'B': 0x212C, 'E': 0x2130, 'F': 0x2131, 'H': 0x210B, 'I': 0x2110, 'L': 0x2112, 'M': 0x2133, 'R': 0x211B, 'e': 0x212F, 'g': 0x210A, 'o': 0x2134},
+		"fraktur":       {'C': 0x212D, 'H': 0x210C, 'I': 0x2111, 'R': 0x211C, 'Z': 0x2128},
+		"double-struck": {'C': 0x2102, 'H': 0x210D, 'N': 0x2115, 'P': 0x2119, 'Q': 0x211A, 'R': 0x211D, 'Z': 0x2124},
+	}
+	st, ok := starts[font]
+	if !ok {
+		return string(r)
+	}
+	if h, ok := holes[font][r]; ok {
+		return string(h)
+	}
+	switch {
+	case 'A' <= r && r <= 'Z':
+		return string(st.upper + r - 'A')
+	case 'a' <= r && r <= 'z':
+		return string(st.lower + r - 'a')
+	case '0' <= r && r <= '9' && st.digit != 0:
+		return string(st.digit + r - '0')
+	}
+	return string(r)
+}
+
 var texGreek = map[string]string{
 	"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ϵ", "varepsilon": "ε",
 	"zeta": "ζ", "eta": "η", "theta": "θ", "vartheta": "ϑ", "iota": "ι", "kappa": "κ",
@@ -751,4 +837,33 @@ var texSpaces = map[string]string{
 	"medspace": "0.222em", ";": "0.278em", "thickspace": "0.278em", "!": "-0.167em",
 	"negthinspace": "-0.167em", "quad": "1em", "qquad": "2em", " ": "0.333em",
 	"enspace": "0.5em",
+}
+
+// \mathbf etc.
+var texFonts = map[string]string{
+	"mathrm": "normal", "mathup": "normal", "mathit": "", "mathnormal": "",
+	"mathbf": "bold", "boldsymbol": "bold-italic", "bm": "bold-italic",
+	"mathsf": "sans-serif", "mathtt": "monospace", "mathbb": "double-struck",
+	"Bbb": "double-struck", "mathcal": "script", "mathscr": "script", "mathfrak": "fraktur",
+}
+
+// argument is text, not math
+var texTextFonts = map[string]string{
+	"text": "", "textrm": "", "textnormal": "", "mbox": "", "hbox": "", "textup": "",
+	"textbf": "bold", "textit": "italic", "textsf": "sans-serif", "texttt": "monospace",
+}
+
+type texAccent struct {
+	mark  string
+	wide  bool // stretches over the whole argument
+	under bool
+}
+
+var texAccents = map[string]texAccent{
+	"hat": {mark: "^"}, "widehat": {mark: "^", wide: true}, "check": {mark: "ˇ"},
+	"tilde": {mark: "~"}, "widetilde": {mark: "~", wide: true}, "acute": {mark: "´"},
+	"grave": {mark: "`"}, "dot": {mark: "˙"}, "ddot": {mark: "¨"}, "breve": {mark: "˘"},
+	"bar": {mark: "¯"}, "vec": {mark: "→"}, "mathring": {mark: "˚"},
+	"overline": {mark: "‾", wide: true}, "overrightarrow": {mark: "→", wide: true},
+	"overleftarrow": {mark: "←", wide: true}, "underline": {mark: "_", under: true},
 }

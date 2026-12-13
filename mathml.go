@@ -513,6 +513,34 @@ func (p *texParser) command(name string) (string, int) {
 	case "end":
 		p.rawArg()
 		return "", atomPlain
+	case "overbrace", "underbrace":
+		body := p.arg()
+		if name == "overbrace" {
+			return "<mover>" + body + "<mo>⏞</mo></mover>", atomAlwaysLim
+		}
+		return "<munder>" + body + "<mo>⏟</mo></munder>", atomAlwaysLim
+	case "overset", "stackrel":
+		over := p.arg()
+		return "<mover>" + p.arg() + over + "</mover>", atomPlain
+	case "underset":
+		under := p.arg()
+		return "<munder>" + p.arg() + under + "</munder>", atomPlain
+	case "color", "textcolor":
+		color := texColor(p.rawArg())
+		if name == "color" {
+			// \color = rest of the group
+			rest := p.row(p.list(func(t texToken) bool { return t.kind == '}' }))
+			return `<mstyle mathcolor="` + color + `">` + rest + "</mstyle>", atomPlain
+		}
+		return `<mstyle mathcolor="` + color + `">` + p.arg() + "</mstyle>", atomPlain
+	case "boxed", "fbox":
+		return `<menclose notation="box">` + p.arg() + "</menclose>", atomPlain
+	case "cancel", "bcancel", "xcancel":
+		notation := map[string]string{"cancel": "updiagonalstrike", "bcancel": "downdiagonalstrike",
+			"xcancel": "updiagonalstrike downdiagonalstrike"}[name]
+		return `<menclose notation="` + notation + `">` + p.arg() + "</menclose>", atomPlain
+	case "phantom":
+		return "<mphantom>" + p.arg() + "</mphantom>", atomPlain
 	case "operatorname":
 		name := strings.TrimSpace(p.rawArg())
 		return "<mi>" + escaper.Replace(name) + "</mi>", atomFunction
@@ -521,6 +549,17 @@ func (p *texParser) command(name string) (string, int) {
 			p.arg() + `<mo stretchy="false">)</mo></mrow>`, atomPlain
 	case "bmod", "mod":
 		return `<mo lspace="0.222em" rspace="0.222em">mod</mo>`, atomPlain
+	case "not":
+		// \not= is ≠, otherwise slash over the next operator
+		if t, ok := p.peek(); ok && t.kind == 'o' && t.text == "=" {
+			p.i++
+			return "<mo>≠</mo>", atomPlain
+		}
+		node, _ := p.atom()
+		if strings.HasPrefix(node, "<mo>") && strings.HasSuffix(node, "</mo>") {
+			return strings.TrimSuffix(node, "</mo>") + "̸</mo>", atomPlain
+		}
+		return node, atomPlain
 	case "label", "tag", "ref", "eqref":
 		p.rawArg()
 		return "", atomPlain
@@ -683,6 +722,20 @@ func (p *texParser) table(align string) string {
 	}
 	b.WriteString("</mtable>")
 	return b.String()
+}
+
+// color name or hex only, this goes into an attribute
+func texColor(s string) string {
+	s = strings.TrimSpace(s)
+	for _, r := range s {
+		if !(r == '#' || r < 128 && (unicode.IsLetter(r) || unicode.IsDigit(r))) {
+			return "black"
+		}
+	}
+	if s == "" {
+		return "black"
+	}
+	return s
 }
 
 func texFunctionName(name string) string {

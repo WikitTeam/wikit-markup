@@ -164,6 +164,37 @@ func (p *texParser) list(stop func(texToken) bool) []string {
 			nodes = append(nodes, "<mo>}</mo>")
 			continue
 		}
+		if t.kind == 'c' && takesRest[t.text] {
+			if p.depth >= maxTeXDepth {
+				p.i++
+				continue
+			}
+			// eat the rest of the list, one level deeper
+			p.depth++
+			defer func() { p.depth-- }()
+			switch t.text {
+			case "displaystyle", "textstyle", "scriptstyle":
+				p.i++
+				rest := p.row(p.list(stop))
+				style := map[string]string{
+					"displaystyle": `displaystyle="true"`,
+					"textstyle":    `displaystyle="false"`,
+					"scriptstyle":  `displaystyle="false" scriptlevel="1"`,
+				}[t.text]
+				return append(nodes, "<mstyle "+style+">"+rest+"</mstyle>")
+			case "over", "choose", "atop":
+				// {a \over b}, everything before vs after
+				p.i++
+				num, den := p.row(nodes), p.row(p.list(stop))
+				switch t.text {
+				case "choose":
+					return []string{"<mrow><mo>(</mo><mfrac linethickness=\"0\">" + num + den + "</mfrac><mo>)</mo></mrow>"}
+				case "atop":
+					return []string{"<mfrac linethickness=\"0\">" + num + den + "</mfrac>"}
+				}
+				return []string{"<mfrac>" + num + den + "</mfrac>"}
+			}
+		}
 		before := p.i
 		if node := p.term(); node != "" && node != "<mrow></mrow>" {
 			nodes = append(nodes, node)
@@ -172,6 +203,11 @@ func (p *texParser) list(stop func(texToken) bool) []string {
 			p.i++ // never stand still
 		}
 	}
+}
+
+var takesRest = map[string]bool{
+	"displaystyle": true, "textstyle": true, "scriptstyle": true,
+	"over": true, "choose": true, "atop": true,
 }
 
 // atom + scripts (x^2, x_i, x', \sum_{i=1}^n)

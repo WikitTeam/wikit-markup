@@ -1,7 +1,10 @@
 package wikitm
 
 import (
+	"regexp"
 	"strings"
+
+	"golang.org/x/net/html"
 )
 
 // Context is where the text gets shown. Decides what syntax is allowed.
@@ -124,4 +127,74 @@ func unique(names []string) []string {
 		}
 	}
 	return out
+}
+
+var whitespace = regexp.MustCompile(`[ \t\n\r\f]+`)
+
+// these end a line in Text(), other blocks get a blank line
+var lineTags = map[string]bool{"br": true, "li": true, "tr": true, "dt": true, "dd": true, "td": true, "th": true}
+
+// Text renders the page as plain text for search. Whitespace collapses,
+// br/li/tr break the line and other blocks get a blank line around them.
+// Scripts, styles, iframes and math source are skipped.
+func (o Options) Text(source string) string {
+	z := html.NewTokenizer(strings.NewReader(o.Render(source)))
+	var b strings.Builder
+	skip := 0   // inside <script> or <style>
+	inMath := 0 // inside <math>, everything in there is inline
+	breakLine := func(n int) {
+		s := b.String()
+		trimmed := strings.TrimRight(s, " ")
+		have := len(trimmed) - len(strings.TrimRight(trimmed, "\n"))
+		if len(strings.TrimSpace(trimmed)) == 0 {
+			return
+		}
+		b.Reset()
+		b.WriteString(trimmed)
+		for ; have < n; have++ {
+			b.WriteString("\n")
+		}
+	}
+	for {
+		tt := z.Next()
+		if tt == html.ErrorToken {
+			break
+		}
+		t := z.Token()
+		switch tt {
+		case html.TextToken:
+			if skip > 0 {
+				continue
+			}
+			// one space, none at line start or after a space
+			text := whitespace.ReplaceAllString(t.Data, " ")
+			if s := b.String(); s == "" || strings.HasSuffix(s, "\n") || strings.HasSuffix(s, " ") {
+				text = strings.TrimLeft(text, " ")
+			}
+			b.WriteString(text)
+		case html.StartTagToken, html.SelfClosingTagToken, html.EndTagToken:
+			switch {
+			case t.Data == "math":
+				if tt == html.StartTagToken {
+					inMath++
+				} else if tt == html.EndTagToken && inMath > 0 {
+					inMath--
+				}
+			case inMath > 0 && !mathText(t.Data):
+			case t.Data == "script" || t.Data == "style" || mathText(t.Data):
+				if tt == html.StartTagToken {
+					skip++
+				} else if tt == html.EndTagToken && skip > 0 {
+					skip--
+				}
+			case lineTags[t.Data]:
+				if t.Data == "br" || tt != html.EndTagToken {
+					breakLine(1)
+				}
+			case !inlineTags[t.Data] && !voidTags[t.Data]:
+				breakLine(2)
+			}
+		}
+	}
+	return strings.TrimSpace(b.String())
 }

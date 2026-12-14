@@ -15,7 +15,9 @@ var anchorBlockPattern = &nestedPattern{
 // it into paragraphs and Tidy repeats the <a> in each one.
 //
 // Unknown scheme = page name, "javascript:alert(1)" ends up as
-// "javascript:alert-1". javascript:; is allowed.
+// "javascript:alert-1". Wikidot leaves it like that, which still runs as a
+// script (javascript:name works), so we put a / in front. javascript:; is
+// allowed.
 func anchorBlockRule(p *parser) {
 	p.replaceNested(anchorBlockPattern, func(m *nestedMatch) string {
 		attrs := parseAttrs("a", m.head[2])
@@ -54,6 +56,9 @@ func anchorHref(href string) (out string, newTab bool) {
 	case isURL(href), strings.HasPrefix(href, "#"):
 	case strings.Contains(href, ":"):
 		href = unixName(href)
+		if scriptURL(href) {
+			href = "/" + href
+		}
 	}
 	return strings.ReplaceAll(href, " ", "%20"), newTab
 }

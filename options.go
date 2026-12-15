@@ -35,7 +35,9 @@ type Page struct {
 	// "category:name", or just "name" in _default
 	FullName string
 	// MediaDomain serves the page's files, e.g. the documents behind
-	// [[html external="true"]]. Empty means same host, plain /local--html/... paths.
+	// [[html external="true"]]. Empty means same host, plain /local--html/... paths,
+	// and those frames lose allow-same-origin. Don't set it to the site's own
+	// domain unless those responses get a CSP sandbox.
 	MediaDomain string
 	// false for a page that isn't saved yet, [[iftags]] shows nothing then
 	Exists bool

@@ -47,13 +47,19 @@ func htmlRule(p *parser) {
 		b.WriteString(`<iframe id="` + id + `"`)
 		if strings.EqualFold(params["external"], "true") {
 			hash := fmt.Sprintf("%x", md5.Sum([]byte(contents)))
-			// no file domain = same host. Can't emit "//" + "" or
-			// local--html becomes the hostname
+			// No file domain = same host. Can't emit "//" + "" or
+			// local--html becomes the hostname. Same host also means
+			// allow-same-origin would hand the frame the site's own
+			// origin (cookies, the parent page), so it only goes with a
+			// file domain. A host that sets MediaDomain to its own domain
+			// has to sandbox those responses itself (CSP sandbox).
 			src := "/local--html/" + p.opts.Page.FullName + "/" + hash + "-" + id
+			sandbox := frameSandbox
 			if p.opts.Page.MediaDomain != "" {
 				src = "//" + p.opts.Page.MediaDomain + src
+				sandbox += " allow-same-origin"
 			}
-			b.WriteString(` src="` + escaper.Replace(src) + `" sandbox="` + frameSandbox + ` allow-same-origin"`)
+			b.WriteString(` src="` + escaper.Replace(src) + `" sandbox="` + sandbox + `"`)
 		} else {
 			injected := ""
 			if p.opts.HTML != nil {

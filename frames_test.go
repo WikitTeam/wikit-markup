@@ -80,6 +80,9 @@ func TestHTMLFrameExternal(t *testing.T) {
 	if !strings.Contains(got, `src="//files.example.org/local--html/news:hello/`) || strings.Contains(got, "srcdoc") {
 		t.Errorf("Render = %q, want a frame loaded from the file domain", got)
 	}
+	if !strings.Contains(got, " allow-same-origin\"") {
+		t.Errorf("Render = %q, want allow-same-origin on the file domain", got)
+	}
 }
 
 func TestHTMLFrameExternalWithoutFileDomain(t *testing.T) {
@@ -87,5 +90,9 @@ func TestHTMLFrameExternalWithoutFileDomain(t *testing.T) {
 	got := opts.Render("[[html external=\"true\"]]\nx\n[[/html]]")
 	if !strings.Contains(got, `src="/local--html/news:hello/`) {
 		t.Errorf("Render = %q, want a frame loaded from this host", got)
+	}
+	// same host, so no allow-same-origin
+	if strings.Contains(got, "allow-same-origin") {
+		t.Errorf("Render = %q, want a sandbox without allow-same-origin", got)
 	}
 }

@@ -55,6 +55,10 @@ func TestFrameRefusedAddresses(t *testing.T) {
 		"[[embed]]\n<iframe src=\"javascript:alert(1)\"></iframe>\n[[/embed]]",
 		"[[embed]]\n<iframe src=\"vbscript:x\"></iframe>\n[[/embed]]",
 		"[[embed]]\n<iframe src=\"data:text/html,x\"></iframe>\n[[/embed]]",
+		// browsers drop control chars in front
+		"[[iframe \x01javascript:alert(1)]]",
+		"[[iframe \x08javascript:alert(1)]]",
+		"[[iframe \x1fdata:text/html,x]]",
 	}
 	for _, src := range sources {
 		if got := Render(src); strings.Contains(got, "<iframe") {

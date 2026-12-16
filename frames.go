@@ -152,7 +152,7 @@ func singleIframe(code string) (src string, attrs []attr, ok bool) {
 
 // this frame runs as part of the page, plain web URLs only
 func embeddable(src string) bool {
-	s := strings.ToLower(strings.TrimSpace(src))
+	s := browserURL(src)
 	for _, prefix := range []string{"https://", "http://", "//"} {
 		if strings.HasPrefix(s, prefix) {
 			return true
@@ -180,7 +180,7 @@ func frame(src string, attrs []attr) string {
 }
 
 func safeHref(url string) bool {
-	lower := strings.ToLower(strings.TrimSpace(url))
+	lower := browserURL(url)
 	switch {
 	case strings.HasPrefix(url, ":"):
 		return false
@@ -190,6 +190,20 @@ func safeHref(url string) bool {
 		return false
 	}
 	return true
+}
+
+// browserURL is the URL the way a browser reads it. Control chars and
+// spaces at the ends go, tabs and newlines go everywhere, so
+// "\x01javascript:" is still javascript:. TrimSpace isn't enough.
+func browserURL(u string) string {
+	u = strings.TrimFunc(u, func(r rune) bool { return r <= ' ' })
+	u = strings.Map(func(r rune) rune {
+		if r == '\t' || r == '\n' || r == '\r' {
+			return -1
+		}
+		return r
+	}, u)
+	return strings.ToLower(u)
 }
 
 func scriptURL(lower string) bool {

@@ -137,7 +137,7 @@ func galleryLinkOK(link string) bool {
 	if strings.Contains(link, "://") {
 		return imageLinkURL.MatchString(strings.ToLower(link))
 	}
-	return !scriptURL(strings.ToLower(strings.TrimSpace(link)))
+	return !scriptURL(browserURL(link))
 }
 
 func galleryFile(file, size string) (href, src string) {

@@ -77,6 +77,7 @@ func TestGalleryScriptLinks(t *testing.T) {
 	}{
 		{"[[gallery]]\n: x.png link=\"javascript:alert(1)\"\n[[/gallery]]", `href="/local--files/x.png"`},
 		{"[[gallery]]\n: x.png link=\"*javascript://%0aalert(1)\"\n[[/gallery]]", `href="/local--files/x.png"`},
+		{"[[gallery]]\n: x.png link=\"\x01vbscript:x\"\n[[/gallery]]", `href="/local--files/x.png"`},
 		{"[[gallery]]\n: x.png link=\"https://example.org/\"\n[[/gallery]]", `href="https://example.org/"`},
 	}
 	for _, tt := range tests {

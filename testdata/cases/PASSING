@@ -838,6 +838,8 @@ raw/six
 ruby/aliases
 ruby/block
 ruby/short
+script/declare-set
+script/scope
 source/crlf
 source/double-u-umlaut
 source/many-newlines

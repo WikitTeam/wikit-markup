@@ -1,0 +1,6 @@
+[[declare a 1]]
+[[scope]]
+[[declare a 2]]
+{@a}
+[[/scope]]
+{@a}

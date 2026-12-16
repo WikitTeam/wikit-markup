@@ -1,0 +1,4 @@
+[[declare count 0]]
+[[*set count {@count} + 1]]
+[[*set count {@count} + 1]]
+Count: {@count}

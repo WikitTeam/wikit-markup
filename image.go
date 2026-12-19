@@ -41,6 +41,10 @@ func imageRule(p *parser) {
 		if hasLink && strings.Contains(link, "://") && !imageLinkURL.MatchString(link) {
 			return m[0]
 		}
+		// an img won't run it, still no reason to let it through
+		if s := browserURL(src); strings.HasPrefix(s, "javascript:") || strings.HasPrefix(s, "vbscript:") {
+			return m[0]
+		}
 		if !strings.Contains(src, "://") && p.localFileOff(src) {
 			return m[0]
 		}

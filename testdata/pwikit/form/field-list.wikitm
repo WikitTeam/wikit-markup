@@ -1,0 +1,10 @@
+[[input]]
+# nickname
+* title: Nickname
+* hint: Shown next to your posts
+# theme
+* type: select
+* options: light: Light
+* options: dark: Dark
+* default: dark
+[[/input]]

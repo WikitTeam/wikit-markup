@@ -152,7 +152,12 @@ func singleIframe(code string) (src string, attrs []attr, ok bool) {
 
 // this frame runs as part of the page, plain web URLs only
 func embeddable(src string) bool {
-	s := browserURL(src)
+	return webURL(src)
+}
+
+// http(s) or // in front, after the browser's cleanup
+func webURL(u string) bool {
+	s := browserURL(u)
 	for _, prefix := range []string{"https://", "http://", "//"} {
 		if strings.HasPrefix(s, prefix) {
 			return true
@@ -174,8 +179,14 @@ func iframeRule(p *parser) {
 	})
 }
 
+// A relative src is this site, maybe an uploaded .html. No
+// allow-same-origin for those or it runs as the site.
 func frame(src string, attrs []attr) string {
-	return `<iframe src="` + escaper.Replace(src) + `" sandbox="` + frameSandbox + ` allow-same-origin"` +
+	sandbox := frameSandbox
+	if webURL(src) {
+		sandbox += " allow-same-origin"
+	}
+	return `<iframe src="` + escaper.Replace(src) + `" sandbox="` + sandbox + `"` +
 		` allowfullscreen="" crossorigin=""` + attrString(attrs) + `></iframe>`
 }
 

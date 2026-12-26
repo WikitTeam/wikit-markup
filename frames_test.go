@@ -100,3 +100,26 @@ func TestHTMLFrameExternalWithoutFileDomain(t *testing.T) {
 		t.Errorf("Render = %q, want a sandbox without allow-same-origin", got)
 	}
 }
+
+func TestRelativeIframeNotSameOrigin(t *testing.T) {
+	tests := []struct {
+		src        string
+		sameOrigin bool
+	}{
+		{"[[iframe /local--files/a/evil.html]]", false},
+		{"[[iframe some-page]]", false},
+		{"[[iframe https://example.org/x]]", true},
+		{"[[iframe //example.org/x]]", true},
+	}
+	for _, tt := range tests {
+		got := Render(tt.src)
+		m := sandboxAttr.FindStringSubmatch(got)
+		if m == nil {
+			t.Errorf("Render(%q) = %q, want a sandboxed frame", tt.src, got)
+			continue
+		}
+		if has := slices.Contains(strings.Fields(m[1]), "allow-same-origin"); has != tt.sameOrigin {
+			t.Errorf("Render(%q) = %q, allow-same-origin %v, want %v", tt.src, got, has, tt.sameOrigin)
+		}
+	}
+}

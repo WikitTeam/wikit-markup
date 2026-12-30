@@ -3,4 +3,5 @@
 /oracle/
 /dev/
 /cmd/wikitm-play/
+/testdata/pwikit/re/
 *.exe

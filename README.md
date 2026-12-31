@@ -3,7 +3,7 @@
 Wikit Markup is a Wikidot-compatible markup renderer written in Go. It is
 imported as package `wikitm`, and source files use the `.wikitm` extension.
 
-Rendering follows Wikidot's behavior, including the nonstandard and
+It is designed to closely reproduce the native Wikidot rendering behavior, including the nonstandard and
 malformed markup that many existing pages depend on. Source migrated from
 Wikidot works as is and renders nearly identically to the original. Every
 input produces HTML.

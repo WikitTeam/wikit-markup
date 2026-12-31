@@ -8,6 +8,8 @@ malformed markup that many existing pages depend on. Source migrated from
 Wikidot works as is and renders nearly identically to the original. Every
 input produces HTML.
 
+Try it in your browser at [WikitM Playground](https://wikitm-play.unitreaty.org/).
+
 ## Installation
 
 ```sh

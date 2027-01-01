@@ -21,6 +21,7 @@ type ruleEntry struct {
 
 // The order IS the grammar. Each rule only sees what the earlier ones left.
 var rules = []ruleEntry{
+	{plainSpacesRule, always},
 	{includeRule, pageSyntax},
 	{noincludeRule, bracketBlock},
 	{cleanSourceRule, always},

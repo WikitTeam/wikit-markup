@@ -61,7 +61,7 @@ func (p *parser) expandIncludes() bool {
 		text := ""
 		if p.opts.Includes != nil {
 			if src, found := sources[t.name]; found {
-				text = substitute(cutNoinclude(src), t.params)
+				text = substitute(cutNoinclude(plainSpaces(src)), t.params)
 			} else {
 				text = p.opts.Includes.IncludeError(t.name)
 			}

@@ -33,6 +33,7 @@ var kakushiSources = map[string]string{
 	"inc:chain6":     "c6\n[[include inc:chain7]]",
 	"inc:chain7":     "c7\n[[include inc:chain8]]",
 	"inc:chain8":     "c8 end",
+	"inc:nbsp-menu":  "* top\n\u00a0* child",
 }
 
 // good enoigh for the cases

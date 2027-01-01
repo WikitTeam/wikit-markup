@@ -7,13 +7,31 @@ import (
 )
 
 // Eats the whitespace before it so the marker sticks to the word. No nesting.
-var footnoteTag = regexp.MustCompile(`(?s)[ \t\n\v\f\r]*\[\[footnote\]\](.*?)\[\[/footnote\]\]`)
+var footnoteTag = regexp.MustCompile(`(?s)[ \t\n\v\f\r]*\[\[footnote(?:\s+name="([^"\]\n]*)"\s*)?\]\](.*?)\[\[/footnote\]\]`)
 
 func footnoteRule(p *parser) {
+	named := map[string]int{} // name to number
+	uses := map[int]int{}
 	p.replace(footnoteTag, func(m []string) string {
-		p.footnotes = append(p.footnotes, phpTrim(m[1]))
-		n := strconv.Itoa(len(p.footnotes))
-		return p.addToken(literal(`<sup class="footnoteref"><a id="footnoteref-` + n +
+		name, text := strings.TrimSpace(m[1]), phpTrim(m[2])
+		num := named[name]
+		if num == 0 {
+			p.footnotes = append(p.footnotes, text)
+			num = len(p.footnotes)
+			if name != "" {
+				named[name] = num
+			}
+		} else if p.footnotes[num-1] == "" {
+			p.footnotes[num-1] = text
+		}
+		uses[num]++
+		n := strconv.Itoa(num)
+		// ids must be unique like footnoteref-1, footnoteref-1-2
+		ref := n
+		if uses[num] > 1 {
+			ref += "-" + strconv.Itoa(uses[num])
+		}
+		return p.addToken(literal(`<sup class="footnoteref"><a id="footnoteref-` + ref +
 			`" href="javascript:;" class="footnoteref" onclick="` + scrollCall("footnote-"+n) + `"` + hookAttr("footnote-ref") + `>` + n + "</a></sup>"))
 	})
 }

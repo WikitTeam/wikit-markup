@@ -88,9 +88,26 @@ func isTagSpace(c byte) bool {
 }
 
 // host-rendered, goes in after Tidy
-type moduleOutput struct{ out string }
+// asked late on purpose, a module in a false [[iftags]] must not run!!!!!
+type moduleOutput struct{ get func() string }
 
-func (m moduleOutput) html(p *parser) string { return p.deferHTML(m.out) }
+func (m moduleOutput) html(p *parser) string {
+	if m.get == nil {
+		return p.deferHTML("")
+	}
+	return p.deferHTML(m.get())
+}
+
+// ask once even if the token shows up twice
+func once(f func() string) func() string {
+	done, out := false, ""
+	return func() string {
+		if !done {
+			done, out = true, f()
+		}
+		return out
+	}
+}
 
 // block output, the paragraph rule leaves it alone
 type blockModule struct{ moduleOutput }
@@ -189,7 +206,9 @@ func (p *parser) moduleToken(name, params, body string) string {
 		// No host, nothing to render
 		return "\n\n" + p.addToken(blockModule{}) + "\n\n"
 	}
-	out := moduleOutput{out: m.RenderModule(name, parseModuleParams(params), body)}
+	out := moduleOutput{get: once(func() string {
+		return m.RenderModule(name, parseModuleParams(params), body)
+	})}
 	if p.moduleIsInline(name) {
 		return p.addToken(out)
 	}

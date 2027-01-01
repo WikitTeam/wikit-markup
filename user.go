@@ -21,6 +21,8 @@ func userRule(p *parser) {
 		if p.opts.Users == nil {
 			return p.addToken(plainText(name))
 		}
-		return p.addToken(moduleOutput{out: p.opts.Users.RenderUser(name, m[1] == "*")})
+		return p.addToken(moduleOutput{get: once(func() string {
+			return p.opts.Users.RenderUser(name, m[1] == "*")
+		})})
 	})
 }

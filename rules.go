@@ -105,7 +105,7 @@ func escapeMarkersRule(p *parser) {
 	for _, r := range p.src {
 		switch r {
 		case tokenMark:
-			b.WriteString(p.addToken(literal(string(tokenMark))))
+			b.WriteString(p.sourceToken(literal(string(tokenMark)), string(tokenMark)))
 		case deferMark, spaceMark:
 			b.WriteRune('�')
 		default:

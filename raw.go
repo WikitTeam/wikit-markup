@@ -39,7 +39,7 @@ var (
 // entities get decoded, "@<&copy;>@" is ©
 func rawEntitiesRule(p *parser) {
 	p.replace(rawEntities, func(m []string) string {
-		return p.addToken(rawText(html.UnescapeString(m[1])))
+		return p.sourceToken(rawText(html.UnescapeString(m[1])), m[0])
 	})
 }
 
@@ -47,14 +47,14 @@ func rawEntitiesRule(p *parser) {
 // so "@@@a@@" is "@a".
 func rawRule(p *parser) {
 	p.replaceNotAfter(raw, '@', func(m []string) string {
-		return p.addToken(rawText(m[1]))
+		return p.sourceToken(rawText(m[1]), m[0])
 	})
 }
 
 // no apostrophe allowed inside
 func backquoteRawRule(p *parser) {
 	p.replaceNotAfter(backquoteRaw, '`', func(m []string) string {
-		return p.addToken(plainText(m[1]))
+		return p.sourceToken(plainText(m[1]), m[0])
 	})
 }
 

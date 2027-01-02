@@ -54,9 +54,9 @@ func codeRule(p *parser) {
 		b.WriteString("\n\n")
 		body := trimCode(s[bodyStart:bodyEnd])
 		block := CodeBlock{Type: codeTypeOf(args), Text: body}
-		b.WriteString(p.addToken(recordedBlock{codeBlock(body, args), func(p *parser) {
+		b.WriteString(p.sourceToken(recordedBlock{codeBlock(body, args), func(p *parser) {
 			p.codeBlocks = append(p.codeBlocks, block)
-		}}))
+		}}, s[i:tagEnd]))
 		// keep the whitespace char after the end tag
 		last = tagEnd
 		i = tagEnd

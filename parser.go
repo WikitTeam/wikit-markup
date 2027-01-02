@@ -39,8 +39,8 @@ type parser struct {
 	codeBlocks []CodeBlock
 	htmlBlocks []string
 
-	// placeholder -> raw [[html]] source, module bodies need it back
-	htmlSources map[string]string
+	// placeholder -> what it was in the source, module bodies need it back
+	sources map[string]string
 
 	// HTML that skips Tidy (module output etc.), a deferMark stands in for it
 	deferred []string

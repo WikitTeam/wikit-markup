@@ -69,22 +69,27 @@ func htmlRule(p *parser) {
 		}
 		b.WriteString(` allow="fullscreen" allowfullscreen="allowfullscreen" style="width: 100%; height: 0"` +
 			` class="html-block-iframe" frameborder="0" allowtransparency="true"></iframe>`)
-		ph := p.addToken(recordedBlock{deferredBlock(b.String()), func(p *parser) {
+		ph := p.sourceToken(recordedBlock{deferredBlock(b.String()), func(p *parser) {
 			p.htmlBlocks = append(p.htmlBlocks, contents)
-		}})
-		if p.htmlSources == nil {
-			p.htmlSources = map[string]string{}
-		}
-		p.htmlSources[ph] = strings.TrimSuffix(m, after)
+		}}, strings.TrimSuffix(m, after))
 		return "\n\n" + ph + "\n\n" + after
 	})
 }
 
-func (p *parser) restoreHTMLSources(s string) string {
-	if len(p.htmlSources) == 0 || !strings.ContainsRune(s, tokenMark) {
+func (p *parser) sourceToken(t token, src string) string {
+	ph := p.addToken(t)
+	if p.sources == nil {
+		p.sources = map[string]string{}
+	}
+	p.sources[ph] = src
+	return ph
+}
+
+func (p *parser) restoreSources(s string) string {
+	if len(p.sources) == 0 || !strings.ContainsRune(s, tokenMark) {
 		return s
 	}
-	for ph, src := range p.htmlSources {
+	for ph, src := range p.sources {
 		s = strings.ReplaceAll(s, ph, src)
 	}
 	return s

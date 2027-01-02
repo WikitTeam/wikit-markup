@@ -142,9 +142,9 @@ func moduleRule(p *parser) {
 		body := ""
 		if p.moduleHasBody(name) {
 			if bodyEnd, tagEnd, ok := p.moduleBodyEnd(s, end); ok {
-				// [[html]] alreadu ran, give the host the raw source back
-				// (on Wikidot there'd be no body at all here)
-				body = p.restoreHTMLSources(strings.TrimSpace(s[end:bodyEnd]))
+				// [[html]] and raw already ran, give the host the source back
+				// (with [[html]] on Wikidot there'd be no body at all here)
+				body = p.restoreSources(strings.TrimSpace(s[end:bodyEnd]))
 				end = tagEnd
 			}
 		}
@@ -207,7 +207,7 @@ func (p *parser) moduleToken(name, params, body string) string {
 		return "\n\n" + p.addToken(blockModule{}) + "\n\n"
 	}
 	out := moduleOutput{get: once(func() string {
-		return m.RenderModule(name, parseModuleParams(params), body)
+		return m.RenderModule(name, parseModuleParams(p.restoreSources(params)), body)
 	})}
 	if p.moduleIsInline(name) {
 		return p.addToken(out)
